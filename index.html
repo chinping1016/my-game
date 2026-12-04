@@ -1,44 +1,621 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>115年員工團體趣味活動競賽 - 活動圓滿結束</title>
-<style>
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-  body {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    background-color: #f4f7fb;
-    font-family: "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif;
-  }
-  .container {
-    width: 100%;
-    max-width: 1200px;
-    padding: 20px;
-    text-align: center;
-  }
-  img {
-    max-width: 100%;
-    height: auto;
-    border-radius: 16px;
-    box-shadow: 0 12px 32px rgba(13, 59, 102, 0.15);
-    display: block;
-    margin: 0 auto;
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎄 聖誕職安知識大挑戰 ＆ 幸運抽獎 🎁</title>
+  <style>
+    :root {
+      --xmas-red: #c0392b;
+      --xmas-dark-red: #922b21;
+      --xmas-green: #1e8449;
+      --xmas-gold: #f1c40f;
+      --card-bg: rgba(255, 255, 255, 0.95);
+    }
+    * { box-sizing: border-box; font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; }
+    body {
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      /* 優先讀取你倉庫裡的 背景.png，若無則顯示聖誕漸層底色 */
+      background: linear-gradient(135deg, #145a32 0%, #922b21 100%);
+      background-image: url('背景.png'), linear-gradient(135deg, #145a32 0%, #922b21 100%);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #2c3e50;
+    }
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+      border: 4px solid var(--xmas-gold);
+      position: relative;
+    }
+    .admin-trigger {
+      position: absolute;
+      top: 12px;
+      right: 15px;
+      font-size: 12px;
+      color: #95a5a6;
+      cursor: pointer;
+      user-select: none;
+    }
+    .admin-trigger:hover { color: var(--xmas-red); }
+    h1 {
+      text-align: center;
+      color: var(--xmas-red);
+      margin-top: 5px;
+      font-size: 26px;
+    }
+    .subtitle {
+      text-align: center;
+      color: #555;
+      font-size: 14px;
+      margin-bottom: 25px;
+      line-height: 1.6;
+      background: #fdf2e9;
+      padding: 10px;
+      border-radius: 10px;
+      border-left: 4px solid var(--xmas-red);
+    }
+    .form-group { margin-bottom: 18px; }
+    label { display: block; font-weight: bold; margin-bottom: 6px; color: #34495e; }
+    input[type="text"], input[type="number"], input[type="password"] {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #dcdde1;
+      border-radius: 10px;
+      font-size: 16px;
+      transition: 0.2s;
+    }
+    input:focus { border-color: var(--xmas-green); outline: none; }
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: bold;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 10px;
+    }
+    .btn-primary { background: var(--xmas-red); }
+    .btn-primary:hover { background: var(--xmas-dark-red); }
+    .btn-green { background: var(--xmas-green); }
+    .btn-green:hover { background: #145a32; }
+    .btn-gold { background: #d4ac0d; color: #fff; text-shadow: 1px 1px 2px rgba(0,0,0,0.3); }
+    .btn:disabled { background: #bdc3c7; cursor: not-allowed; }
+    .hidden { display: none !important; }
+
+    /* 答題區塊 */
+    .question-box {
+      background: #f8f9f9;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border: 1px solid #e5e8e8;
+    }
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--xmas-green);
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .q-title { font-size: 18px; font-weight: bold; margin-bottom: 15px; line-height: 1.5; }
+    .option-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 12px 15px;
+      margin-bottom: 10px;
+      background: white;
+      border: 2px solid #dcdde1;
+      border-radius: 10px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .option-btn:hover { border-color: var(--xmas-green); background: #eafaf1; }
+    .option-btn.selected { border-color: var(--xmas-red); background: #fdedec; font-weight: bold; }
+
+    /* 抽獎與結果 */
+    .gift-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin: 20px 0;
+    }
+    .gift-box {
+      background: linear-gradient(145deg, #e74c3c, #c0392b);
+      border: 3px solid var(--xmas-gold);
+      border-radius: 15px;
+      height: 110px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      font-size: 36px;
+      cursor: pointer;
+      transition: transform 0.2s;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    .gift-box:hover { transform: scale(1.05); }
+    .gift-box span { font-size: 13px; margin-top: 5px; font-weight: bold; }
+    .prize-card {
+      background: #fef9e7;
+      border: 2px dashed #f39c12;
+      padding: 15px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 12px;
+      animation: popIn 0.4s ease;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .verify-box {
+      background: #ebf5fb;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #2874a6;
+      margin-top: 15px;
+      word-break: break-all;
+    }
+    /* 後台表格 */
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+    th { background: #f2f4f4; }
+  </style>
 </head>
 <body>
 
 <div class="container">
-  <img src="背景.png" >
+  <div class="admin-trigger" onclick="openAdmin()">⚙️ 管理後台</div>
+  <h1>🎄 聖誕職安知識大挑戰 🎅</h1>
+
+  <!-- 1. 登入頁面 -->
+  <div id="step-login">
+    <div class="subtitle">
+      <strong>📜 遊戲與抽獎規則：</strong><br>
+      1. 每人限參加一次（依工號核對，重複無效）。<br>
+      2. 共 5 題職安知識題，<strong>全對可直接抽獎 2 次</strong>！<br>
+      3. 若未全對可<strong>重新挑戰 1 次</strong>（第 2 次無論過關與否皆享 <strong>1 次</strong>抽獎機會）。
+    </div>
+    <div class="form-group">
+      <label for="empId">請輸入工號（必填）：</label>
+      <input type="text" id="empId" placeholder="例如：A10234" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label for="empName">請輸入姓名（必填）：</label>
+      <input type="text" id="empName" placeholder="請輸入真實姓名" autocomplete="off">
+    </div>
+    <button class="btn btn-primary" onclick="startGame()">開始職安挑戰 🚀</button>
+  </div>
+
+  <!-- 2. 答題頁面 -->
+  <div id="step-quiz" class="hidden">
+    <div class="q-header">
+      <span id="attempt-badge">第 1 次挑戰（目標：全對拿 2 次抽獎）</span>
+      <span id="q-progress">第 1 / 5 題</span>
+    </div>
+    <div class="question-box">
+      <div class="q-title" id="q-text">題目載入中...</div>
+      <div id="q-options"></div>
+    </div>
+    <button class="btn btn-green" id="next-btn" onclick="nextQuestion()">下一題 ➡️</button>
+  </div>
+
+  <!-- 3. 結算與重試提示頁面 -->
+  <div id="step-retry" class="hidden" style="text-align: center;">
+    <h2 style="color: var(--xmas-red);">差一點點就全對囉！⛄</h2>
+    <p id="retry-score-text" style="font-size: 18px; font-weight: bold;"></p>
+    <p style="color: #555; line-height: 1.6;">
+      別氣餒！你還有 <strong>1 次重新挑戰</strong> 的機會。<br>
+      不論第二次挑戰是否全對，結束後都能獲得 <strong>1 次</strong> 聖誕抽獎機會喔！
+    </p>
+    <button class="btn btn-primary" onclick="retryQuiz()">🔄 立即重新挑戰（第 2 次）</button>
+  </div>
+
+  <!-- 4. 抽獎頁面 -->
+  <div id="step-lottery" class="hidden" style="text-align: center;">
+    <h2 style="color: var(--xmas-green);" id="lottery-title">🎉 恭喜獲得抽獎資格！</h2>
+    <p style="font-size: 16px;">剩餘抽獎次數：<strong id="draws-left" style="color: var(--xmas-red); font-size: 24px;">0</strong> 次</p>
+    <p style="font-size: 13px; color: #666;">請點擊下方任一個聖誕禮物盒拆開獎項：</p>
+
+    <div class="gift-grid" id="gift-boxes">
+      <div class="gift-box" onclick="drawPrize()">🎁<span>點我拆禮物</span></div>
+      <div class="gift-box" onclick="drawPrize()">🎄<span>點我拆禮物</span></div>
+      <div class="gift-box" onclick="drawPrize()">🦌<span>點我拆禮物</span></div>
+    </div>
+
+    <div id="won-prizes-area"></div>
+
+    <button class="btn btn-gold hidden" id="finish-btn" onclick="finishGame()">✅ 完成抽獎並產生領獎憑證</button>
+  </div>
+
+  <!-- 5. 最終領獎憑證頁面 -->
+  <div id="step-receipt" class="hidden" style="text-align: center;">
+    <h2 style="color: var(--xmas-red);">🎅 聖誕快樂！抽獎完成 🎄</h2>
+    <p style="font-size: 14px; color: #555;">請<strong>截圖此畫面</strong>保留，作為向總務/行政單位兌換獎品之憑證：</p>
+    <div id="receipt-details" style="text-align: left; background: #fff; padding: 15px; border-radius: 12px; border: 2px solid var(--xmas-green);"></div>
+    <div class="verify-box" id="verify-code"></div>
+  </div>
+
+  <!-- 6. 管理員設定後台 -->
+  <div id="step-admin" class="hidden">
+    <h2 style="color: #2c3e50; margin-top: 0;">⚙️ 獎品數量與機率管理</h2>
+    <p style="font-size: 13px; color: #666;">系統會依據「各獎項剩餘數量 ÷ 總剩餘數量」自動計算精準中獎機率。</p>
+    <table id="admin-prize-table">
+      <thead>
+        <tr>
+          <th>獎項名稱</th>
+          <th>目前剩餘數量</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="admin-prize-body"></tbody>
+    </table>
+    <div style="display: flex; gap: 8px; margin-top: 10px;">
+      <input type="text" id="new-prize-name" placeholder="新獎項名稱" style="flex: 2;">
+      <input type="number" id="new-prize-qty" placeholder="數量" min="1" style="flex: 1;">
+      <button class="btn btn-green" style="width: auto; margin-top: 0; padding: 0 15px;" onclick="addPrize()">新增</button>
+    </div>
+    <hr style="margin: 20px 0;">
+    <button class="btn btn-primary" onclick="exportRecords()">📥 匯出本機抽獎紀錄 (CSV)</button>
+    <button class="btn" style="background: #7f8c8d;" onclick="resetAllData()">⚠️ 清空本機測試紀錄與重置獎池</button>
+    <button class="btn btn-gold" onclick="closeAdmin()">返回活動首頁</button>
+  </div>
 </div>
 
+<script>
+  // ================= 1. 職安題庫設定（可自行修改文字與正確答案索引 0~3） =================
+  const QUIZ_QUESTIONS = [
+    {
+      q: "在辦公室或廠區發現電線外皮破損、插座鬆動或有焦味時，最正確的處理方式為何？",
+      options: ["用透明膠帶纏繞繼續使用", "立即停止使用並通知總務/工安人員報修", "自己拿螺絲起子拆開修理", "假裝沒看到換個插座插"],
+      answer: 1
+    },
+    {
+      q: "使用滅火器進行初期滅火時，標準操作口訣「拉、瞄、壓、掃」中的「瞄」是指瞄準何處？",
+      options: ["火焰最上方", "濃煙最濃的地方", "火源根部", "天花板灑水頭"],
+      answer: 2
+    },
+    {
+      q: "搬運重物時，為了避免腰部拉傷，應採取哪種正確姿勢？",
+      options: ["彎腰直接將重物提起", "蹲下屈膝、保持背部挺直，利用腿部力量站起", "單手快速甩起", "身體扭轉同時搬起"],
+      answer: 1
+    },
+    {
+      q: "發生地震時，在室內的第一時間保命三步驟（DCH）為何？",
+      options: ["衝向大門、搭電梯、打電話", "趴下、掩護、穩住", "躲在陽台、開窗戶、大叫", "收拾筆電、關冷氣、走樓梯"],
+      answer: 1
+    },
+    {
+      q: "關於職場安全衛生與緊急逃生通道的規範，下列何者正確？",
+      options: ["暫時堆放紙箱在逃生梯間沒關係", "安全門可以上鎖防盜", "逃生通道與消防栓前方應隨時保持淨空無阻礙", "只有工安人員需要知道急救箱位置"],
+      answer: 2
+    }
+  ];
+
+  // ================= 2. 預設獎項清單（也可直接從網頁右上角管理後台調整） =================
+  const DEFAULT_PRIZES = [
+    { name: "🎅 頭獎：星巴克 200元 禮物卡", qty: 2 },
+    { name: "🦌 二獎：超商 100元 商品卡", qty: 10 },
+    { name: "⛄ 三獎：聖誕暖心護手霜/暖暖包組", qty: 20 },
+    { name: "🍬 參加獎：聖誕限定拐杖糖/巧克力", qty: 50 }
+  ];
+
+  const ADMIN_PASSWORD = "1234"; // 管理後台密碼
+
+  // ================= 狀態管理 =================
+  let prizes = JSON.parse(localStorage.getItem('xmas_prizes')) || JSON.parse(JSON.stringify(DEFAULT_PRIZES));
+  let playedUsers = JSON.parse(localStorage.getItem('xmas_played_users')) || {};
+  let currentUser = { id: "", name: "" };
+  let attemptCount = 1; // 第幾次作答 (1 或 2)
+  let currentQIndex = 0;
+  let userAnswers = [];
+  let remainingDraws = 0;
+  let wonList = [];
+
+  function saveState() {
+    localStorage.setItem('xmas_prizes', JSON.stringify(prizes));
+    localStorage.setItem('xmas_played_users', JSON.stringify(playedUsers));
+  }
+
+  // ================= 遊戲流程控制 =================
+  function startGame() {
+    const id = document.getElementById('empId').value.trim().toUpperCase();
+    const name = document.getElementById('empName').value.trim();
+
+    if (!id || !name) {
+      alert("請完整輸入「工號」與「姓名」才能參加抽獎喔！");
+      return;
+    }
+
+    // 檢查工號是否已抽過
+    if (playedUsers[id]) {
+      alert(`工號【${id}】已經參加過本次聖誕抽獎囉！\n中獎紀錄：${playedUsers[id].prizes.join('、')}`);
+      return;
+    }
+
+    // 檢查是否還有獎品
+    const totalQty = prizes.reduce((sum, p) => sum + p.qty, 0);
+    if (totalQty <= 0) {
+      alert("非常抱歉，所有聖誕獎品都已經被抽完囉！");
+      return;
+    }
+
+    currentUser = { id, name };
+    attemptCount = 1;
+    initQuiz();
+  }
+
+  function initQuiz() {
+    currentQIndex = 0;
+    userAnswers = [];
+    document.getElementById('step-login').classList.add('hidden');
+    document.getElementById('step-retry').classList.add('hidden');
+    document.getElementById('step-quiz').classList.remove('hidden');
+
+    const badge = document.getElementById('attempt-badge');
+    badge.innerText = attemptCount === 1
+      ? "第 1 次挑戰（全對可抽 2 次）"
+      : "第 2 次挑戰（完成即可抽 1 次）";
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const qObj = QUIZ_QUESTIONS[currentQIndex];
+    document.getElementById('q-progress').innerText = `第 ${currentQIndex + 1} / ${QUIZ_QUESTIONS.length} 題`;
+    document.getElementById('q-text').innerText = `${currentQIndex + 1}. ${qObj.q}`;
+
+    const optContainer = document.getElementById('q-options');
+    optContainer.innerHTML = "";
+    qObj.options.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.innerText = `${['A', 'B', 'C', 'D'][idx]}. ${opt}`;
+      btn.onclick = () => {
+        document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        userAnswers[currentQIndex] = idx;
+      };
+      optContainer.appendChild(btn);
+    });
+
+    document.getElementById('next-btn').innerText =
+      currentQIndex === QUIZ_QUESTIONS.length - 1 ? "提交答案 🎯" : "下一題 ➡️";
+  }
+
+  function nextQuestion() {
+    if (userAnswers[currentQIndex] === undefined) {
+      alert("請先選擇一個答案！");
+      return;
+    }
+    if (currentQIndex < QUIZ_QUESTIONS.length - 1) {
+      currentQIndex++;
+      renderQuestion();
+    } else {
+      evaluateQuiz();
+    }
+  }
+
+  function evaluateQuiz() {
+    let correctCount = 0;
+    QUIZ_QUESTIONS.forEach((q, idx) => {
+      if (userAnswers[idx] === q.answer) correctCount++;
+    });
+
+    document.getElementById('step-quiz').classList.add('hidden');
+
+    if (attemptCount === 1) {
+      if (correctCount === QUIZ_QUESTIONS.length) {
+        // 第1次全對 -> 抽2次
+        setupLottery(2, `🎉 太神啦！5 題全對，獲得 2 次抽獎機會！`);
+      } else {
+        // 第1次沒全對 -> 給重試1次
+        document.getElementById('retry-score-text').innerText = `本次答對 ${correctCount} / ${QUIZ_QUESTIONS.length} 題`;
+        document.getElementById('step-retry').classList.remove('hidden');
+      }
+    } else {
+      // 第2次作答 -> 無論過不過都給抽1次
+      const msg = correctCount === QUIZ_QUESTIONS.length
+        ? `👏 挑戰成功！獲得 1 次聖誕抽獎機會！`
+        : `🎅 答對 ${correctCount} 題，聖誕老公公依然送你 1 次抽獎機會！`;
+      setupLottery(1, msg);
+    }
+  }
+
+  function retryQuiz() {
+    attemptCount = 2;
+    initQuiz();
+  }
+
+  // ================= 依數量動態計算機率的抽獎邏輯 =================
+  function setupLottery(draws, titleMsg) {
+    remainingDraws = draws;
+    wonList = [];
+    document.getElementById('lottery-title').innerText = titleMsg;
+    document.getElementById('draws-left').innerText = remainingDraws;
+    document.getElementById('won-prizes-area').innerHTML = "";
+    document.getElementById('gift-boxes').classList.remove('hidden');
+    document.getElementById('finish-btn').classList.add('hidden');
+    document.getElementById('step-lottery').classList.remove('hidden');
+  }
+
+  function drawPrize() {
+    if (remainingDraws <= 0) return;
+
+    // 計算目前剩餘總獎品數
+    const totalAvailable = prizes.reduce((sum, p) => sum + p.qty, 0);
+    if (totalAvailable <= 0) {
+      alert("獎池已空，所有獎項都已抽完！");
+      remainingDraws = 0;
+      checkLotteryEnd();
+      return;
+    }
+
+    // 依剩餘數量權重隨機抽取 (符合獎品數量機率)
+    let randomNum = Math.floor(Math.random() * totalAvailable);
+    let selectedPrizeIndex = -1;
+    for (let i = 0; i < prizes.length; i++) {
+      if (prizes[i].qty > 0) {
+        if (randomNum < prizes[i].qty) {
+          selectedPrizeIndex = i;
+          break;
+        }
+        randomNum -= prizes[i].qty;
+      }
+    }
+
+    // 扣除數量並記錄
+    const wonPrize = prizes[selectedPrizeIndex].name;
+    prizes[selectedPrizeIndex].qty -= 1;
+    wonList.push(wonPrize);
+    remainingDraws -= 1;
+
+    // 立即鎖定該工號已參加，防止重整網頁偷重抽
+    playedUsers[currentUser.id] = {
+      name: currentUser.name,
+      prizes: wonList,
+      time: new Date().toLocaleString('zh-TW')
+    };
+    saveState();
+
+    // 顯示抽中卡片
+    const card = document.createElement('div');
+    card.className = 'prize-card';
+    card.innerHTML = `<div style="font-size:13px; color:#7f8c8d;">第 ${wonList.length} 抽結果</div>
+                      <div style="font-size:20px; font-weight:bold; color:#c0392b; margin-top:5px;">${wonPrize}</div>`;
+    document.getElementById('won-prizes-area').appendChild(card);
+    document.getElementById('draws-left').innerText = remainingDraws;
+
+    checkLotteryEnd();
+  }
+
+  function checkLotteryEnd() {
+    if (remainingDraws <= 0) {
+      document.getElementById('gift-boxes').classList.add('hidden');
+      document.getElementById('finish-btn').classList.remove('hidden');
+    }
+  }
+
+  function finishGame() {
+    document.getElementById('step-lottery').classList.add('hidden');
+    document.getElementById('step-receipt').classList.remove('hidden');
+
+    const record = playedUsers[currentUser.id];
+    document.getElementById('receipt-details').innerHTML = `
+      <p style="margin:5px 0;"><strong>員工工號：</strong>${currentUser.id}</p>
+      <p style="margin:5px 0;"><strong>員工姓名：</strong>${currentUser.name}</p>
+      <p style="margin:5px 0;"><strong>抽獎時間：</strong>${record.time}</p>
+      <hr>
+      <p style="margin:5px 0;"><strong>🎁 獲得獎項：</strong></p>
+      <ul style="color:#c0392b; font-weight:bold; font-size:16px; padding-left:20px;">
+        ${record.prizes.map(p => `<li>${p}</li>`).join('')}
+      </ul>
+    `;
+
+    // 產生簡易防偽校驗碼（包含工號與獎項雜湊，方便核對截圖）
+    const rawStr = `${currentUser.id}|${record.prizes.join(',')}|XMAS2026`;
+    const hash = btoa(encodeURIComponent(rawStr)).slice(0, 16).toUpperCase();
+    document.getElementById('verify-code').innerHTML = `<strong>防偽核銷碼：</strong>${currentUser.id}-${hash}`;
+  }
+
+  // ================= 管理後台功能 =================
+  function openAdmin() {
+    const pwd = prompt("請輸入管理員密碼（預設 1234）：");
+    if (pwd !== ADMIN_PASSWORD) {
+      if (pwd !== null) alert("密碼錯誤！");
+      return;
+    }
+    document.querySelectorAll('.container > div:not(.admin-trigger)').forEach(el => el.classList.add('hidden'));
+    document.getElementById('step-admin').classList.remove('hidden');
+    renderAdminTable();
+  }
+
+  function closeAdmin() {
+    document.getElementById('step-admin').classList.add('hidden');
+    document.getElementById('step-login').classList.remove('hidden');
+  }
+
+  function renderAdminTable() {
+    const tbody = document.getElementById('admin-prize-body');
+    tbody.innerHTML = "";
+    prizes.forEach((p, idx) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="text-align:left;">${p.name}</td>
+        <td><input type="number" min="0" value="${p.qty}" style="width:70px; padding:4px;" onchange="updatePrizeQty(${idx}, this.value)"></td>
+        <td><button style="background:#e74c3c; color:white; border:none; border-radius:4px; padding:4px 8px; cursor:pointer;" onclick="deletePrize(${idx})">刪除</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function updatePrizeQty(idx, val) {
+    prizes[idx].qty = Math.max(0, parseInt(val) || 0);
+    saveState();
+  }
+
+  function addPrize() {
+    const name = document.getElementById('new-prize-name').value.trim();
+    const qty = parseInt(document.getElementById('new-prize-qty').value);
+    if (!name || isNaN(qty) || qty < 1) {
+      alert("請輸入正確的獎項名稱與數量！");
+      return;
+    }
+    prizes.push({ name, qty });
+    saveState();
+    document.getElementById('new-prize-name').value = "";
+    document.getElementById('new-prize-qty').value = "";
+    renderAdminTable();
+  }
+
+  function deletePrize(idx) {
+    prizes.splice(idx, 1);
+    saveState();
+    renderAdminTable();
+  }
+
+  function exportRecords() {
+    let csv = "\uFEFF工號,姓名,獲得獎項,抽獎時間\n";
+    for (const [id, data] of Object.entries(playedUsers)) {
+      csv += `"${id}","${data.name}","${data.prizes.join(' / ')}","${data.time}"\n`;
+    }
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `聖誕職安抽獎紀錄_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+  }
+
+  function resetAllData() {
+    if (confirm("確定要清空所有已參加的工號紀錄，並將獎品數量恢復成預設值嗎？")) {
+      localStorage.removeItem('xmas_prizes');
+      localStorage.removeItem('xmas_played_users');
+      prizes = JSON.parse(JSON.stringify(DEFAULT_PRIZES));
+      playedUsers = {};
+      saveState();
+      renderAdminTable();
+      alert("已重置完成！");
+    }
+  }
+</script>
 </body>
 </html>
