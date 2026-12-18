@@ -1,34 +1,48 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🎄 聖誕職安知識大挑戰 ＆ 幸運抽獎 🎁</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎄 聖誕職安衛問答挑戰 ＆ 幸運抽獎 | Christmas OSH Quiz Challenge</title>
   <style>
     :root {
-      --xmas-red: #c0392b;
-      --xmas-dark-red: #922b21;
-      --xmas-green: #1e8449;
-      --xmas-gold: #f1c40f;
-      --card-bg: rgba(255, 255, 255, 0.94);
+      --xmas-red: #c41e3a;
+      --xmas-dark-red: #8b0000;
+      --xmas-green: #165b33;
+      --xmas-dark-green: #0b3d20;
+      --xmas-gold: #f8b229;
+      --xmas-cream: #fffdf7;
+      --text-dark: #1f2937;
+      --text-muted: #4b5563;
+      --correct-bg: #dcfce7;
+      --correct-border: #16a34a;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #dc2626;
     }
-    * { box-sizing: border-box; font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; }
-    body {
+
+    * {
+      box-sizing: border-box;
       margin: 0;
-      padding: 20px;
+      padding: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
       min-height: 100vh;
       background: linear-gradient(135deg, #0b2e13 0%, #145a32 50%, #78281f 100%);
-      background-image: linear-gradient(rgba(10, 25, 47, 0.35), rgba(10, 25, 47, 0.45)), url('背景.jpg');
+      background-image: linear-gradient(rgba(10, 25, 47, 0.35), rgba(10, 25, 47, 0.45)), url('背景.png');
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      color: #2c3e50;
+      color: var(--text-dark);
       overflow-x: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
-    /* 下雪畫布層 */
+
+    /* Snowfall Canvas */
     #snow-canvas {
       position: fixed;
       top: 0;
@@ -38,625 +52,1886 @@
       pointer-events: none;
       z-index: 1;
     }
-    .container {
+
+    /* Christmas String Lights */
+    .light-strand {
+      position: fixed;
+      top: 0;
+      left: 0;
       width: 100%;
-      max-width: 600px;
-      background: var(--card-bg);
-      border-radius: 20px;
-      padding: 30px;
-      box-shadow: 0 15px 40px rgba(0,0,0,0.55);
-      border: 4px solid var(--xmas-gold);
+      display: flex;
+      justify-content: space-around;
+      padding: 0 10px;
+      z-index: 10;
+      pointer-events: none;
+      border-top: 3px solid #1a2e22;
+    }
+
+    .bulb {
+      width: 14px;
+      height: 22px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      margin-top: 4px;
       position: relative;
-      z-index: 2;
-      backdrop-filter: blur(6px);
+      animation: twinkle 1.8s infinite alternate;
     }
-    .admin-trigger {
+
+    .bulb::before {
+      content: "";
       position: absolute;
-      top: 12px;
-      right: 15px;
-      font-size: 12px;
-      color: #7f8c8d;
-      cursor: pointer;
-      user-select: none;
+      top: -5px;
+      left: 4px;
+      width: 6px;
+      height: 5px;
+      background: #222;
+      border-radius: 2px;
     }
-    .admin-trigger:hover { color: var(--xmas-red); }
-    h1 {
-      text-align: center;
-      color: var(--xmas-red);
-      margin-top: 5px;
-      font-size: 26px;
+
+    .bulb:nth-child(4n+1) { background: #ff4d4d; box-shadow: 0 0 12px #ff4d4d; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #ffd700; box-shadow: 0 0 12px #ffd700; animation-delay: 0.45s; }
+    .bulb:nth-child(4n+3) { background: #38bdf8; box-shadow: 0 0 12px #38bdf8; animation-delay: 0.9s; }
+    .bulb:nth-child(4n+4) { background: #4ade80; box-shadow: 0 0 12px #4ade80; animation-delay: 1.35s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1.08); }
     }
-    .subtitle {
-      text-align: left;
-      color: #444;
-      font-size: 14px;
-      margin-bottom: 22px;
-      line-height: 1.65;
-      background: #fdf2e9;
-      padding: 12px 15px;
-      border-radius: 10px;
-      border-left: 4px solid var(--xmas-red);
-    }
-    .form-group { margin-bottom: 18px; }
-    label { display: block; font-weight: bold; margin-bottom: 6px; color: #34495e; }
-    input[type="text"], input[type="number"], input[type="password"] {
+
+    /* Bottom Snow & Pine Tree Silhouette */
+    .ground-decor {
+      position: fixed;
+      bottom: 0;
+      left: 0;
       width: 100%;
-      padding: 12px;
-      border: 2px solid #dcdde1;
-      border-radius: 10px;
-      font-size: 16px;
-      transition: 0.2s;
+      height: 85px;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
     }
-    input:focus { border-color: var(--xmas-green); outline: none; }
-    .auto-name-box {
-      margin-top: 8px;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: bold;
+
+    .snow-hill {
+      position: absolute;
+      bottom: -25px;
+      left: -5%;
+      width: 110%;
+      height: 60px;
+      background: linear-gradient(to bottom, #f8fafc, #cbd5e1);
+      border-radius: 50% 50% 0 0;
+      box-shadow: 0 -4px 15px rgba(255,255,255,0.2);
+    }
+
+    .tree-deco {
+      position: absolute;
+      bottom: 22px;
+      font-size: 42px;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4));
+    }
+
+    /* Top Navigation Bar */
+    .top-bar {
+      position: relative;
+      z-index: 15;
+      width: 100%;
+      max-width: 860px;
+      margin-top: 34px;
+      padding: 0 16px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .nav-actions {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
     }
-    .status-checking { background: #ebf5fb; color: #2874a6; }
-    .status-ok { background: #eafaf1; color: #1e8449; border: 1px solid #a9dfbf; }
-    .status-err { background: #fdedec; color: #c0392b; border: 1px solid #f5b7b1; }
 
-    .btn {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 12px;
-      font-size: 18px;
-      font-weight: bold;
-      color: white;
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
-      transition: 0.2s;
-      margin-top: 10px;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    .btn-primary { background: var(--xmas-red); }
-    .btn-primary:hover:not(:disabled) { background: var(--xmas-dark-red); }
-    .btn-green { background: var(--xmas-green); }
-    .btn-green:hover:not(:disabled) { background: #145a32; }
-    .btn-gold { background: #d4ac0d; color: #fff; text-shadow: 1px 1px 2px rgba(0,0,0,0.3); }
-    .btn:disabled { background: #bdc3c7; cursor: not-allowed; opacity: 0.75; }
+
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
+    }
+
+    /* Language Switcher Pill */
+    .lang-switch {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.85);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .lang-btn.active {
+      background: #fff;
+      color: var(--xmas-red);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Main Container with Candy Cane Border */
+    .main-wrapper {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 860px;
+      padding: 18px 16px 100px;
+    }
+
+    .candy-frame {
+      background: repeating-linear-gradient(
+        45deg,
+        #c41e3a,
+        #c41e3a 14px,
+        #ffffff 14px,
+        #ffffff 28px,
+        #165b33 28px,
+        #165b33 42px,
+        #ffffff 42px,
+        #ffffff 56px
+      );
+      padding: 8px;
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .card-inner {
+      background: var(--xmas-cream);
+      border-radius: 18px;
+      padding: 32px 28px;
+      position: relative;
+    }
+
+    /* Corner Holly Badge */
+    .corner-holly {
+      position: absolute;
+      top: -16px;
+      right: 18px;
+      font-size: 32px;
+      filter: drop-shadow(0 3px 5px rgba(0,0,0,0.25));
+      user-select: none;
+    }
+
     .hidden { display: none !important; }
 
-    /* 答題區塊 */
-    .question-box {
-      background: #f8f9f9;
-      padding: 20px;
-      border-radius: 12px;
-      margin-bottom: 20px;
-      border: 1px solid #e5e8e8;
+    /* Login View */
+    .hero-title {
+      text-align: center;
+      color: var(--xmas-red);
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 16px;
     }
-    .q-header {
-      display: flex;
-      justify-content: space-between;
-      font-size: 14px;
-      color: var(--xmas-green);
-      font-weight: bold;
-      margin-bottom: 10px;
+
+    .rules-box {
+      background: #fef2f2;
+      border-left: 5px solid var(--xmas-red);
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin-bottom: 22px;
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: #374151;
     }
-    .q-title { font-size: 18px; font-weight: bold; margin-bottom: 15px; line-height: 1.5; }
-    .option-btn {
+
+    .input-group {
+      margin-bottom: 18px;
+    }
+
+    .input-group label {
       display: block;
-      width: 100%;
-      text-align: left;
-      padding: 12px 15px;
-      margin-bottom: 10px;
-      background: white;
-      border: 2px solid #dcdde1;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-dark);
+      font-size: 15.5px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .text-input {
+      flex: 1;
+      padding: 13px 16px;
+      border: 2px solid #d1d5db;
+      border-radius: 12px;
+      font-size: 16px;
+      transition: border-color 0.2s;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--xmas-green);
+    }
+
+    .auto-name-box {
+      margin-top: 10px;
+      padding: 12px 16px;
       border-radius: 10px;
       font-size: 15px;
-      cursor: pointer;
-      transition: 0.15s;
+      font-weight: 700;
+      line-height: 1.5;
     }
-    .option-btn:hover { border-color: var(--xmas-green); background: #eafaf1; }
-    .option-btn.selected { border-color: var(--xmas-red); background: #fdedec; font-weight: bold; }
 
-    /* 抽獎與結果 */
+    .status-checking { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .status-ok { background: #f0fdf4; color: #166534; border: 1px solid #86efac; }
+    .status-err { background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    /* Buttons */
+    .btn-action {
+      width: 100%;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-red {
+      background: linear-gradient(135deg, var(--xmas-red), var(--xmas-dark-red));
+      box-shadow: 0 4px 12px rgba(196, 30, 58, 0.3);
+    }
+    .btn-red:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(196, 30, 58, 0.4); }
+
+    .btn-green {
+      background: linear-gradient(135deg, var(--xmas-green), var(--xmas-dark-green));
+      box-shadow: 0 4px 12px rgba(22, 91, 51, 0.3);
+    }
+    .btn-green:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(22, 91, 51, 0.4); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3);
+    }
+    .btn-gold:hover:not(:disabled) { transform: translateY(-2px); }
+
+    .btn-action:disabled {
+      background: #9ca3af;
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 0.75;
+    }
+
+    /* Quiz Header & Tag */
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .challenge-title-tag {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--xmas-red);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-pill {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .category-tag {
+      display: inline-block;
+      background: #ecfdf5;
+      color: var(--xmas-green);
+      border: 1px solid #a7f3d0;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    .question-text {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--text-dark);
+      line-height: 1.55;
+      margin-bottom: 22px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      border: 2px solid #d1d5db;
+      border-radius: 14px;
+      padding: 15px 18px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      line-height: 1.45;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--xmas-gold);
+      background: #fffbeb;
+      transform: translateX(4px);
+    }
+
+    .option-btn:disabled { cursor: default; }
+
+    .opt-letter {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #f3f4f6;
+      color: var(--text-dark);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      transition: all 0.18s;
+    }
+
+    .option-btn:hover:not(:disabled) .opt-letter {
+      background: var(--xmas-gold);
+      color: #fff;
+    }
+
+    .option-btn.correct { background: var(--correct-bg); border-color: var(--correct-border); color: #14532d; }
+    .option-btn.correct .opt-letter { background: var(--correct-border); color: #fff; }
+    .option-btn.wrong { background: var(--wrong-bg); border-color: var(--wrong-border); color: #7f1d1d; }
+    .option-btn.wrong .opt-letter { background: var(--wrong-border); color: #fff; }
+    .option-btn.dimmed { opacity: 0.55; }
+
+    /* Feedback Box */
+    .feedback-box {
+      margin-top: 20px;
+      padding: 16px 20px;
+      border-radius: 14px;
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .feedback-box.is-correct { background: #f0fdf4; border: 1.5px solid #86efac; color: #166534; }
+    .feedback-box.is-wrong { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; }
+    .feedback-title { font-size: 17.5px; font-weight: 800; margin-bottom: 6px; }
+    .feedback-detail { font-size: 14.5px; line-height: 1.6; color: #374151; }
+
+    .quiz-footer {
+      margin-top: 22px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* Lottery Grid */
     .gift-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 15px;
-      margin: 20px 0;
+      gap: 16px;
+      margin: 22px 0;
     }
+
     .gift-box {
-      background: linear-gradient(145deg, #e74c3c, #c0392b);
+      background: linear-gradient(145deg, #e74c3c, #c41e3a);
       border: 3px solid var(--xmas-gold);
-      border-radius: 15px;
-      height: 110px;
+      border-radius: 16px;
+      height: 120px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      color: white;
-      font-size: 36px;
+      color: #fff;
+      font-size: 40px;
       cursor: pointer;
-      transition: transform 0.2s;
-      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
     }
-    .gift-box:hover { transform: scale(1.05); }
+
+    .gift-box:hover { transform: scale(1.06); box-shadow: 0 10px 22px rgba(0,0,0,0.28); }
     .gift-box.disabled { opacity: 0.5; pointer-events: none; }
-    .gift-box span { font-size: 13px; margin-top: 5px; font-weight: bold; }
+    .gift-box span { font-size: 13.5px; margin-top: 6px; font-weight: 700; }
+
     .prize-card {
-      background: #fef9e7;
-      border: 2px dashed #f39c12;
-      padding: 15px;
+      background: #fffbeb;
+      border: 2px dashed #f59e0b;
+      padding: 16px;
       border-radius: 12px;
       text-align: center;
       margin-bottom: 12px;
-      animation: popIn 0.4s ease;
+      animation: fadeIn 0.35s ease;
     }
-    @keyframes popIn {
-      0% { transform: scale(0.8); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
+
+    .receipt-box {
+      text-align: left;
+      background: #fff;
+      padding: 20px;
+      border-radius: 14px;
+      border: 2px solid var(--xmas-green);
+      margin: 18px 0;
+      line-height: 1.8;
     }
-    .verify-box {
-      background: #ebf5fb;
+
+    .verify-code-bar {
+      background: #eff6ff;
       padding: 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      color: #2874a6;
-      margin-top: 15px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      color: #1d4ed8;
+      font-weight: 700;
       word-break: break-all;
     }
-    /* 後台表格 */
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-    th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
-    th { background: #f2f4f4; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 820px;
+      max-height: 86vh;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+    }
+
+    .modal-top {
+      background: linear-gradient(135deg, var(--xmas-red), var(--xmas-dark-red));
+      color: #fff;
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-close {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bank-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .bank-table th, .bank-table td {
+      border: 1px solid #e5e7eb;
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .bank-table th {
+      background: #f3f4f6;
+      font-weight: 800;
+      position: sticky;
+      top: 0;
+    }
+
+    .ans-pill {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 6px;
+      border: 1px solid #86efac;
+    }
+
+    @media (max-width: 600px) {
+      .card-inner { padding: 24px 18px; }
+      .question-text { font-size: 18.5px; }
+      .option-btn { font-size: 15px; padding: 13px 14px; }
+      .gift-grid { gap: 10px; }
+      .gift-box { height: 100px; font-size: 32px; }
+      .input-row { flex-direction: column; }
+    }
   </style>
 </head>
 <body>
 
-<canvas id="snow-canvas"></canvas>
+  <!-- Snowfall Background -->
+  <canvas id="snow-canvas"></canvas>
 
-<div class="container">
-  <div class="admin-trigger" onclick="openAdmin()">⚙️ 管理提示</div>
-  <h1>🎄 聖誕職安知識大挑戰 🎅</h1>
+  <!-- Twinkling Christmas Lights -->
+  <div class="light-strand" id="light-strand"></div>
 
-  <!-- 1. 登入頁面 -->
-  <div id="step-login">
-    <div class="subtitle">
-      <strong>📜 遊戲與抽獎規則：</strong><br>
-      1. 僅限<strong>在職同仁</strong>參加，每人限抽一次（依工號核對）。<br>
-      2. 共 5 題職安知識題，<strong>全對可直接抽獎 2 次</strong>！<br>
-      3. 若未全對可<strong>重新挑戰 1 次</strong>（第 2 次無論過關與否皆享 <strong>1 次</strong>抽獎機會）。
-    </div>
+  <!-- Ground Snow & Trees -->
+  <div class="ground-decor">
+    <div class="tree-deco" style="left: 4%;">🎄</div>
+    <div class="tree-deco" style="left: 11%; font-size: 28px;">⛄</div>
+    <div class="tree-deco" style="right: 10%; font-size: 32px;">🦌</div>
+    <div class="tree-deco" style="right: 4%;">🎄</div>
+    <div class="snow-hill"></div>
+  </div>
 
-    <div class="form-group">
-      <label for="empId">請輸入您的工號：</label>
-      <div style="display: flex; gap: 8px;">
-        <input type="text" id="empId" placeholder="例如：120 或 10275" autocomplete="off" onkeyup="if(event.key==='Enter') verifyEmpId()">
-        <button class="btn btn-green" style="width: auto; margin-top: 0; padding: 0 18px; font-size: 15px; white-space: nowrap;" id="verify-btn" onclick="verifyEmpId()">查詢驗證</button>
+  <!-- Top Navigation -->
+  <header class="top-bar">
+    <div class="nav-actions">
+      <div class="lang-switch" role="group" aria-label="Language Switcher">
+        <button class="lang-btn active" id="btn-lang-zh" onclick="setLanguage('zh')">中文</button>
+        <button class="lang-btn" id="btn-lang-en" onclick="setLanguage('en')">English</button>
       </div>
-      <div id="verify-status" class="auto-name-box hidden"></div>
+      <button class="btn-glass" id="sound-toggle" title="Toggle Sound">🔔 音效：開</button>
+      <button class="btn-glass" id="open-bank-btn">📋 完整題庫答案卷 (30題)</button>
     </div>
+  </header>
 
-    <button class="btn btn-primary" id="start-btn" onclick="startGame()" disabled>請先驗證工號 🚀</button>
-  </div>
+  <!-- Main Container -->
+  <main class="main-wrapper">
+    <div class="candy-frame">
+      <div class="card-inner">
+        <div class="corner-holly">🎄✨</div>
 
-  <!-- 2. 答題頁面 -->
-  <div id="step-quiz" class="hidden">
-    <div style="font-size: 13px; color: #7f8c8d; margin-bottom: 6px; text-align: right;" id="player-info-bar"></div>
-    <div class="q-header">
-      <span id="attempt-badge">第 1 次挑戰（目標：全對拿 2 次抽獎）</span>
-      <span id="q-progress">第 1 / 5 題</span>
+        <!-- 1. 登入驗證畫面 -->
+        <section id="view-login">
+          <h1 class="hero-title" id="login-title">🎅 聖誕職安衛問答挑戰 ＆ 幸運抽獎</h1>
+          <div class="rules-box" id="login-rules"></div>
+
+          <div class="input-group">
+            <label for="empId" id="label-empid">請輸入您的工號：</label>
+            <div class="input-row">
+              <input type="text" id="empId" class="text-input" placeholder="例如：00120 或 10275" autocomplete="off" onkeyup="if(event.key==='Enter') verifyEmpId()">
+              <button class="btn-action btn-green" style="width: auto; padding: 0 24px; white-space: nowrap;" id="verify-btn" onclick="verifyEmpId()">查詢驗證</button>
+            </div>
+            <div id="verify-status" class="auto-name-box hidden"></div>
+          </div>
+
+          <button class="btn-action btn-red" id="start-btn" onclick="startGame()" disabled>請先驗證工號 🚀</button>
+        </section>
+
+        <!-- 2. 答題畫面 -->
+        <section id="view-quiz" class="hidden">
+          <div style="font-size: 13px; color: #6b7280; margin-bottom: 6px; text-align: right;" id="player-info-bar"></div>
+          <div class="quiz-header">
+            <span class="challenge-title-tag" id="attempt-badge"></span>
+            <span class="progress-pill" id="q-progress"></span>
+          </div>
+
+          <div class="category-tag" id="q-category">主題類別</div>
+          <h1 class="question-text" id="q-text">題目載入中...</h1>
+
+          <div class="options-list" id="options-container"></div>
+
+          <div class="feedback-box" id="feedback-box">
+            <div class="feedback-title" id="feedback-title"></div>
+            <div class="feedback-detail" id="feedback-detail"></div>
+          </div>
+
+          <div class="quiz-footer">
+            <button class="btn-action btn-green" style="width: auto; padding: 12px 26px; display: none;" id="next-btn" onclick="nextQuestion()"></button>
+          </div>
+        </section>
+
+        <!-- 3. 重試提示畫面 -->
+        <section id="view-retry" class="hidden" style="text-align: center;">
+          <h2 style="color: var(--xmas-red); font-size: 24px; margin-bottom: 12px;" id="retry-title"></h2>
+          <p id="retry-score-text" style="font-size: 19px; font-weight: 800; color: var(--xmas-green); margin-bottom: 12px;"></p>
+          <p id="retry-desc" style="color: #4b5563; line-height: 1.7; margin-bottom: 22px; font-size: 15.5px;"></p>
+          <button class="btn-action btn-red" id="retry-btn" onclick="retryQuiz()"></button>
+        </section>
+
+        <!-- 4. 抽獎畫面 -->
+        <section id="view-lottery" class="hidden" style="text-align: center;">
+          <h2 style="color: var(--xmas-green); font-size: 24px; margin-bottom: 10px;" id="lottery-title"></h2>
+          <p style="font-size: 16.5px; margin-bottom: 8px;" id="draws-left-wrap"></p>
+          <p style="font-size: 13.5px; color: #6b7280;" id="lottery-hint"></p>
+
+          <div class="gift-grid" id="gift-boxes">
+            <div class="gift-box" onclick="drawPrize()">🎁<span class="gift-label">點我拆禮物</span></div>
+            <div class="gift-box" onclick="drawPrize()">🎄<span class="gift-label">點我拆禮物</span></div>
+            <div class="gift-box" onclick="drawPrize()">🦌<span class="gift-label">點我拆禮物</span></div>
+          </div>
+
+          <div id="won-prizes-area"></div>
+
+          <button class="btn-action btn-gold hidden" id="finish-btn" onclick="finishGame()"></button>
+        </section>
+
+        <!-- 5. 領獎憑證畫面 -->
+        <section id="view-receipt" class="hidden" style="text-align: center;">
+          <h2 style="color: var(--xmas-red); font-size: 25px; margin-bottom: 10px;" id="receipt-title"></h2>
+          <p style="font-size: 14.5px; color: #4b5563;" id="receipt-desc"></p>
+          <div id="receipt-details" class="receipt-box"></div>
+          <div class="verify-code-bar" id="verify-code"></div>
+        </section>
+
+      </div>
     </div>
-    <div class="question-box">
-      <div class="q-title" id="q-text">題目載入中...</div>
-      <div id="q-options"></div>
+  </main>
+
+  <!-- Modal: Full 30-Question Answer Sheet -->
+  <div class="modal-backdrop" id="bank-modal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3 id="modal-title" style="font-size: 18px; font-weight: 800;">📋 辦公室職安衛完整題庫與答案卷（共 30 題）</h3>
+        <button class="modal-close" id="close-bank-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="modal-desc" style="font-size: 13.5px; color: #4b5563;"></p>
+        <table class="bank-table">
+          <thead>
+            <tr>
+              <th id="th-no" style="width: 58px;">題號</th>
+              <th id="th-ans" style="width: 96px;">正確答案</th>
+              <th id="th-cat" style="width: 145px;">主題類別</th>
+              <th id="th-content">題目與選項內容</th>
+            </tr>
+          </thead>
+          <tbody id="bank-tbody"></tbody>
+        </table>
+      </div>
     </div>
-    <button class="btn btn-green" id="next-btn" onclick="nextQuestion()">下一題 ➡️</button>
   </div>
 
-  <!-- 3. 結算與重試提示頁面 -->
-  <div id="step-retry" class="hidden" style="text-align: center;">
-    <h2 style="color: var(--xmas-red);">差一點點就全對囉！⛄</h2>
-    <p id="retry-score-text" style="font-size: 18px; font-weight: bold;"></p>
-    <p style="color: #555; line-height: 1.6;">
-      別氣餒！你還有 <strong>1 次重新挑戰</strong> 的機會。<br>
-      不論第二次挑戰是否全對，結束後都能獲得 <strong>1 次</strong> 聖誕抽獎機會喔！
-    </p>
-    <button class="btn btn-primary" onclick="retryQuiz()">🔄 立即重新挑戰（第 2 次）</button>
-  </div>
+  <script>
+    // ================= 雲端 API 網址 =================
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxKj9zcH8HouPXDFcT39M7V8QYkESDc_tC6DRfW96IUo792a9zPcZ9WyPaLEkhWQs2hng/exec";
 
-  <!-- 4. 抽獎頁面 -->
-  <div id="step-lottery" class="hidden" style="text-align: center;">
-    <h2 style="color: var(--xmas-green);" id="lottery-title">🎉 恭喜獲得抽獎資格！</h2>
-    <p style="font-size: 16px;">剩餘抽獎次數：<strong id="draws-left" style="color: var(--xmas-red); font-size: 24px;">0</strong> 次</p>
-    <p style="font-size: 13px; color: #666;" id="lottery-hint">請點擊下方任一個聖誕禮物盒拆開獎項：</p>
-
-    <div class="gift-grid" id="gift-boxes">
-      <div class="gift-box" onclick="drawPrize()">🎁<span>點我拆禮物</span></div>
-      <div class="gift-box" onclick="drawPrize()">🎄<span>點我拆禮物</span></div>
-      <div class="gift-box" onclick="drawPrize()">🦌<span>點我拆禮物</span></div>
-    </div>
-
-    <div id="won-prizes-area"></div>
-
-    <button class="btn btn-gold hidden" id="finish-btn" onclick="finishGame()">✅ 完成抽獎並查看領獎憑證</button>
-  </div>
-
-  <!-- 5. 最終領獎憑證頁面 -->
-  <div id="step-receipt" class="hidden" style="text-align: center;">
-    <h2 style="color: var(--xmas-red);">🎅 聖誕快樂！抽獎完成 🎄</h2>
-    <p style="font-size: 14px; color: #555;">中獎紀錄已同步登錄至系統，您亦可<strong>截圖此畫面</strong>留存：</p>
-    <div id="receipt-details" style="text-align: left; background: #fff; padding: 15px; border-radius: 12px; border: 2px solid var(--xmas-green);"></div>
-    <div class="verify-box" id="verify-code"></div>
-  </div>
-
-  <!-- 6. 管理員說明面板 -->
-  <div id="step-admin" class="hidden">
-    <h2 style="color: #2c3e50; margin-top: 0;">⚙️ 雲端後台管理說明</h2>
-    <p style="font-size: 14px; line-height: 1.6; color: #444;">
-      本網頁已串接 <strong>Google 試算表雲端後台</strong>，所有資料皆即時同步：
-    </p>
-    <ul style="font-size: 14px; line-height: 1.8; color: #333; padding-left: 20px;">
-      <li><strong>調整獎品與數量：</strong>直接開啟 Google 試算表的 <code>獎品清單</code> 分頁修改數量即可，網頁抽獎機率會即時連動。</li>
-      <li><strong>新增/刪除在職工號：</strong>直接修改試算表 <code>在職名單</code> 分頁。</li>
-      <li><strong>查看中獎名單：</strong>直接查看試算表 <code>在職名單</code> 旁的抽獎結果欄位。</li>
-    </ul>
-    <div id="api-status-box" style="padding: 10px; background: #f8f9f9; border-radius: 8px; font-size: 13px; margin-bottom: 15px;"></div>
-    <button class="btn btn-gold" onclick="closeAdmin()">返回活動首頁</button>
-  </div>
-</div>
-
-<script>
-  // ================= ⚠️ 唯一需要填入的設定：Google Apps Script 網址 =================
-  // 部署完 Google Apps Script 後，將產生的「網頁應用程式網址」貼在下方引號內：
-  const GAS_API_URL = "請在這裡貼上你的_GOOGLE_APPS_SCRIPT_部署網址";
-
-  // ================= 1. 職安題庫設定（共 5 題） =================
-  const QUIZ_QUESTIONS = [
-    {
-      q: "在辦公室或廠區發現電線外皮破損、插座鬆動或有焦味時，最正確的處理方式為何？",
-      options: ["用透明膠帶纏繞繼續使用", "立即停止使用並通知總務/工安人員報修", "自己拿螺絲起子拆開修理", "假裝沒看到換個插座插"],
-      answer: 1
-    },
-    {
-      q: "使用滅火器進行初期滅火時，標準操作口訣「拉、瞄、壓、掃」中的「瞄」是指瞄準何處？",
-      options: ["火焰最上方", "濃煙最濃的地方", "火源根部", "天花板灑水頭"],
-      answer: 2
-    },
-    {
-      q: "搬運重物時，為了避免腰部拉傷，應採取哪種正確姿勢？",
-      options: ["彎腰直接將重物提起", "蹲下屈膝、保持背部挺直，利用腿部力量站起", "單手快速甩起", "身體扭轉同時搬起"],
-      answer: 1
-    },
-    {
-      q: "發生地震時，在室內的第一時間保命三步驟（DCH）為何？",
-      options: ["衝向大門、搭電梯、打電話", "趴下、掩護、穩住", "躲在陽台、開窗戶、大叫", "收拾筆電、關冷氣、走樓梯"],
-      answer: 1
-    },
-    {
-      q: "關於職場安全衛生與緊急逃生通道的規範，下列何者正確？",
-      options: ["暫時堆放紙箱在逃生梯間沒關係", "安全門可以上鎖防盜", "逃生通道與消防栓前方應隨時保持淨空無阻礙", "只有工安人員需要知道急救箱位置"],
-      answer: 2
-    }
-  ];
-
-  // ================= 狀態變數 =================
-  let currentUser = { id: "", name: "" };
-  let isVerified = false;
-  let attemptCount = 1;
-  let currentQIndex = 0;
-  let userAnswers = [];
-  let remainingDraws = 0;
-  let wonList = [];
-  let isDrawing = false;
-
-  // 檢查是否已設定 API 網址
-  function isApiConfigured() {
-    return GAS_API_URL && GAS_API_URL.startsWith("https://script.google.com/");
-  }
-
-  // ================= 2. 驗證工號並自動帶出姓名 =================
-  async function verifyEmpId() {
-    const idInput = document.getElementById('empId').value.trim();
-    const statusBox = document.getElementById('verify-status');
-    const startBtn = document.getElementById('start-btn');
-    const verifyBtn = document.getElementById('verify-btn');
-
-    if (!idInput) {
-      alert("請先輸入工號！");
-      return;
-    }
-
-    if (!isApiConfigured()) {
-      alert("尚未設定 Google 試算表 API 網址！請先依照說明完成試算表部署並貼上網址。");
-      return;
-    }
-
-    isVerified = false;
-    startBtn.disabled = true;
-    startBtn.innerText = "請先驗證工號 🚀";
-    verifyBtn.disabled = true;
-    verifyBtn.innerText = "查詢中...";
-
-    statusBox.className = "auto-name-box status-checking";
-    statusBox.innerHTML = "⏳ 正在連線至在職名單核對工號...";
-    statusBox.classList.remove('hidden');
-
-    try {
-      const response = await fetch(`${GAS_API_URL}?action=verify&empId=${encodeURIComponent(idInput)}`);
-      const res = await response.json();
-
-      if (res.status === "ok") {
-        // 驗證成功，自動帶出姓名
-        currentUser = { id: res.empId, name: res.name };
-        isVerified = true;
-        statusBox.className = "auto-name-box status-ok";
-        statusBox.innerHTML = `✅ 驗證通過！歡迎 <strong>${res.name}</strong>（工號：${res.empId}）`;
-        startBtn.disabled = false;
-        startBtn.innerText = `以「${res.name}」身分開始挑戰 🚀`;
-      } else if (res.status === "played") {
-        statusBox.className = "auto-name-box status-err";
-        statusBox.innerHTML = `⚠️ <strong>${res.name}</strong>（工號：${res.empId}）已參加過本次活動！<br>中獎紀錄：${res.prizes}`;
-      } else if (res.status === "not_found") {
-        statusBox.className = "auto-name-box status-err";
-        statusBox.innerHTML = `❌ 查無工號「${idInput}」的在職紀錄，請確認是否輸入正確。`;
-      } else if (res.status === "no_prizes") {
-        statusBox.className = "auto-name-box status-err";
-        statusBox.innerHTML = `🎅 非常抱歉，本次聖誕活動所有獎品皆已全數抽完囉！`;
-      } else {
-        statusBox.className = "auto-name-box status-err";
-        statusBox.innerHTML = `❌ 驗證發生異常：${res.message || "未知錯誤"}`;
+    // Bilingual UI Dictionary
+    const UI_TEXT = {
+      zh: {
+        pageTitle: "🎄 聖誕職安衛問答挑戰 ＆ 幸運抽獎 | 辦公室安全守護戰",
+        soundOn: "🔔 音效：開",
+        soundOff: "🔕 音效：關",
+        openBankBtn: "📋 完整題庫答案卷 (30題)",
+        loginTitle: "🎅 聖誕職安衛問答挑戰 ＆ 幸運抽獎",
+        loginRules: `<strong>📜 遊戲與抽獎規則：</strong><br>
+          1. 僅限<strong>在職同仁</strong>參加，輸入工號驗證後自動帶出姓名，每人限參加一次。<br>
+          2. 系統自 30 題職安衛題庫中隨機抽出 <strong>5 題</strong>，<strong>全對可直接抽獎 2 次</strong>！<br>
+          3. 若未全對可<strong>重新挑戰 1 次</strong>（第 2 次無論過關與否皆享 <strong>1 次</strong>抽獎機會）。`,
+        labelEmpId: "請輸入您的工號：",
+        empPlaceholder: "例如：00120 或 10275",
+        verifyBtn: "查詢驗證",
+        verifyingBtn: "查詢中...",
+        checkingMsg: "⏳ 正在連線至在職名單核對工號...",
+        startDisabled: "請先驗證工號 🚀",
+        startReady: (name) => `以「${name}」身分開始挑戰 🚀`,
+        okMsg: (name, id) => `✅ 驗證通過！歡迎 <strong>${name}</strong>（工號：${id}）`,
+        playedMsg: (name, id, prizes) => `⚠️ <strong>${name}</strong>（工號：${id}）已參加過本次活動！<br>中獎紀錄：${prizes}`,
+        notFoundMsg: (id) => `❌ 查無工號「${id}」的在職紀錄，請確認是否輸入正確。`,
+        noPrizesMsg: "🎅 非常抱歉，本次聖誕活動所有獎品皆已全數抽完囉！",
+        connErrMsg: "❌ 連線失敗，請確認網路狀態或稍後再試。",
+        playerBar: (name, id) => `參加者：${name}（工號：${id}）`,
+        attempt1: "🎅 第 1 次挑戰（目標：5 題全對拿 2 次抽獎）",
+        attempt2: "🎄 第 2 次挑戰（完成即可抽 1 次）",
+        qProgress: (cur, total) => `第 ${cur} / ${total} 題`,
+        nextQBtn: "下一題 ➡️",
+        submitQBtn: "查看挑戰結果 🎯",
+        correctTitle: (key) => `🎉 答對了！正確答案就是 (${key})`,
+        wrongTitle: (key, text) => `❌ 答錯囉！正確答案是 (${key}) ${text}`,
+        tipPrefix: "💡 職安衛小叮嚀：",
+        retryTitle: "差一點點就全對囉！⛄",
+        retryScore: (c, t) => `本次答對 ${c} / ${t} 題`,
+        retryDesc: "別氣餒！你還有 <strong>1 次重新挑戰</strong> 的機會。<br>不論第二次挑戰是否全對，結束後都能獲得 <strong>1 次</strong> 聖誕抽獎機會喔！",
+        retryBtn: "🔄 立即重新挑戰（第 2 次）",
+        lotTitleWin2: (name) => `🎉 太神啦！${name} 5 題全對，獲得 2 次抽獎機會！`,
+        lotTitleWin1: "👏 挑戰成功！獲得 1 次聖誕抽獎機會！",
+        lotTitleConsolation: (c) => `🎅 答對 ${c} 題，聖誕老公公依然送你 1 次抽獎機會！`,
+        drawsLeft: (n) => `剩餘抽獎次數：<strong style="color: var(--xmas-red); font-size: 24px;">${n}</strong> 次`,
+        lotHint: "請點擊下方任一個聖誕禮物盒拆開獎項：",
+        lotDrawingHint: "⏳ 正在拆開聖誕禮物並同步登記中，請稍候...",
+        giftLabel: "點我拆禮物",
+        drawCardTitle: (n) => `第 ${n} 抽結果`,
+        finishBtn: "✅ 完成抽獎並查看領獎憑證",
+        receiptTitle: "🎅 聖誕快樂！抽獎完成 🎄",
+        receiptDesc: "中獎紀錄已同步登錄至系統，您亦可<strong>截圖此畫面</strong>留存：",
+        receiptEmpId: "員工工號：",
+        receiptName: "員工姓名：",
+        receiptTime: "完成時間：",
+        receiptPrizes: "🎁 獲得獎項：",
+        receiptNoPrize: "獎品已全數抽完",
+        verifyCodeLabel: "防偽核銷碼：",
+        modalTitle: "📋 辦公室職安衛完整題庫與答案卷（共 30 題）",
+        modalDesc: "註：每次挑戰會從以下 30 題中隨機抽出 5 題並打亂三個選項順序；此表列出完整題庫與標準答案供參考。",
+        thNo: "題號",
+        thAns: "正確答案",
+        thCat: "主題類別",
+        thContent: "題目與選項內容"
+      },
+      en: {
+        pageTitle: "🎄 Christmas OSH Quiz Challenge & Lucky Draw | Office Safety",
+        soundOn: "🔔 Sound: ON",
+        soundOff: "🔕 Sound: OFF",
+        openBankBtn: "📋 Full Answer Sheet (30 Qs)",
+        loginTitle: "🎅 Christmas OSH Quiz Challenge & Lucky Draw",
+        loginRules: `<strong>📜 Rules & Lucky Draw:</strong><br>
+          1. Open to <strong>active employees</strong> only. Enter your Employee ID to auto-fill your name (one entry per person).<br>
+          2. Answer <strong>5 random questions</strong> from our 30-question OSH bank. <strong>Score 5/5 to earn 2 draws!</strong><br>
+          3. Missed a question? You get <strong>1 retry</strong> (guaranteed <strong>1 draw</strong> after your second attempt).`,
+        labelEmpId: "Enter your Employee ID:",
+        empPlaceholder: "e.g., 00120 or 10275",
+        verifyBtn: "Verify ID",
+        verifyingBtn: "Checking...",
+        checkingMsg: "⏳ Verifying Employee ID with the roster...",
+        startDisabled: "Verify Employee ID First 🚀",
+        startReady: (name) => `Start Challenge as ${name} 🚀`,
+        okMsg: (name, id) => `✅ Verified! Welcome, <strong>${name}</strong> (ID: ${id})`,
+        playedMsg: (name, id, prizes) => `⚠️ <strong>${name}</strong> (ID: ${id}) has already participated!<br>Prize(s): ${prizes}`,
+        notFoundMsg: (id) => `❌ Employee ID "${id}" not found on the active roster. Please check and try again.`,
+        noPrizesMsg: "🎅 Sorry! All Christmas prizes have already been claimed!",
+        connErrMsg: "❌ Connection failed. Please check your network and try again.",
+        playerBar: (name, id) => `Player: ${name} (ID: ${id})`,
+        attempt1: "🎅 Attempt 1 (Goal: 5/5 for 2 Lucky Draws)",
+        attempt2: "🎄 Attempt 2 (Complete for 1 Lucky Draw)",
+        qProgress: (cur, total) => `Question ${cur} / ${total}`,
+        nextQBtn: "Next Question ➡️",
+        submitQBtn: "View Results 🎯",
+        correctTitle: (key) => `🎉 Correct! The answer is (${key})`,
+        wrongTitle: (key, text) => `❌ Incorrect! The correct answer is (${key}) ${text}`,
+        tipPrefix: "💡 OSH Safety Tip: ",
+        retryTitle: "So close! Almost a perfect score! ⛄",
+        retryScore: (c, t) => `You scored ${c} / ${t}`,
+        retryDesc: "Don't give up! You have <strong>1 retry</strong> remaining.<br>Regardless of your second score, you'll receive <strong>1 lucky draw</strong>!",
+        retryBtn: "🔄 Retry Now (Attempt 2)",
+        lotTitleWin2: (name) => `🎉 Awesome, ${name}! 5/5 perfect score—you earned 2 draws!`,
+        lotTitleWin1: "👏 Challenge complete! You earned 1 lucky draw!",
+        lotTitleConsolation: (c) => `🎅 You got ${c} correct—Santa still grants you 1 lucky draw!`,
+        drawsLeft: (n) => `Draws remaining: <strong style="color: var(--xmas-red); font-size: 24px;">${n}</strong>`,
+        lotHint: "Tap any Christmas gift box below to reveal your prize:",
+        lotDrawingHint: "⏳ Unwrapping your gift and syncing record...",
+        giftLabel: "Open Gift",
+        drawCardTitle: (n) => `Draw #${n} Result`,
+        finishBtn: "✅ Finish & View Prize Receipt",
+        receiptTitle: "🎅 Merry Christmas! All Done 🎄",
+        receiptDesc: "Your result has been recorded in the system. You may also <strong>screenshot this page</strong>:",
+        receiptEmpId: "Employee ID: ",
+        receiptName: "Name: ",
+        receiptTime: "Completed At: ",
+        receiptPrizes: "🎁 Prize(s) Won:",
+        receiptNoPrize: "All prizes have been claimed",
+        verifyCodeLabel: "Verification Code: ",
+        modalTitle: "📋 Complete Office OSH Question & Answer Bank (30 Questions)",
+        modalDesc: "Note: Each challenge randomly draws 5 questions from the 30-question bank below and shuffles the 3 options.",
+        thNo: "No.",
+        thAns: "Answer",
+        thCat: "Category",
+        thContent: "Question & Options"
       }
-    } catch (err) {
-      statusBox.className = "auto-name-box status-err";
-      statusBox.innerHTML = "❌ 連線失敗，請確認網路狀態或稍後再試。";
-      console.error(err);
-    } finally {
-      verifyBtn.disabled = false;
-      verifyBtn.innerText = "查詢驗證";
-    }
-  }
+    };
 
-  // 當使用者修改工號欄位時，重置驗證狀態
-  document.getElementById('empId').addEventListener('input', () => {
-    isVerified = false;
-    document.getElementById('start-btn').disabled = true;
-    document.getElementById('start-btn').innerText = "請先驗證工號 🚀";
-    document.getElementById('verify-status').classList.add('hidden');
-  });
+    // Complete 30-Question Bilingual Office OSH Bank
+    const QUESTION_BANK = [
+      {
+        id: 1,
+        category: { zh: "人因工程與作業環境", en: "Ergonomics & Work Environment" },
+        question: {
+          zh: "調整電腦螢幕高度時，螢幕的最上緣應位於使用者的哪個位置最為適當？",
+          en: "When adjusting your computer monitor height, where should the top edge of the screen be positioned?"
+        },
+        options: [
+          { key: "A", zh: "高於眼睛水平線 15 公分", en: "15 cm above eye level" },
+          { key: "B", zh: "與眼睛水平線齊平或略低（約 15～20 度俯角）", en: "At or slightly below eye level (about a 15–20° downward viewing angle)" },
+          { key: "C", zh: "低於下巴水平線", en: "Below chin level" }
+        ],
+        answer: "B",
+        tip: {
+          zh: "螢幕上緣與眼睛齊平或略低 15～20 度，可避免頸椎過度後仰或低頭，減少肩頸痠痛與眼睛乾澀。",
+          en: "Keeping the top of the monitor at or slightly below eye level prevents neck strain and reduces eye dryness."
+        }
+      },
+      {
+        id: 2,
+        category: { zh: "人因工程與作業環境", en: "Ergonomics & Work Environment" },
+        question: {
+          zh: "坐在辦公椅上打字時，手肘彎曲的角度應維持在幾度左右最能減少肩頸與手腕負擔？",
+          en: "When typing in an office chair, around what angle should your elbows be bent to minimize shoulder and wrist strain?"
+        },
+        options: [
+          { key: "A", zh: "45 度", en: "45 degrees" },
+          { key: "B", zh: "90 度", en: "90 degrees" },
+          { key: "C", zh: "135 度", en: "135 degrees" }
+        ],
+        answer: "B",
+        tip: {
+          zh: "肩膀自然下垂、手肘彎曲約 90 度（或略大於 90 度），前臂與地面平行，是最符合人體工學的打字姿勢。",
+          en: "Relax your shoulders with elbows bent at roughly 90 degrees and forearms parallel to the floor for optimal ergonomics."
+        }
+      },
+      {
+        id: 3,
+        category: { zh: "人因工程與作業環境", en: "Ergonomics & Work Environment" },
+        question: {
+          zh: "關於辦公椅的正確坐姿，下列敘述何者「錯誤」？",
+          en: "Which of the following statements about proper sitting posture in an office chair is INCORRECT?"
+        },
+        options: [
+          { key: "A", zh: "雙腳應平放於地面（若懸空應使用腳踏墊）", en: "Keep both feet flat on the floor (or use a footrest if suspended)" },
+          { key: "B", zh: "臀部應坐滿椅面，讓下背部緊貼椅背獲得支撐", en: "Sit fully back in the seat so your lower back is supported by the backrest" },
+          { key: "C", zh: "為了看清楚螢幕，身體應盡量向前傾，腹部緊貼桌緣", en: "Lean far forward with your stomach pressed against the desk edge to see the screen clearly" }
+        ],
+        answer: "C",
+        tip: {
+          zh: "身體前傾會讓腰椎承受額外壓力；若看不清楚螢幕，應調整字體大小或拉近螢幕距離，而非身體前傾。",
+          en: "Leaning forward puts extra stress on the lumbar spine. Increase font size or move the monitor closer instead."
+        }
+      },
+      {
+        id: 4,
+        category: { zh: "人因工程與作業環境", en: "Ergonomics & Work Environment" },
+        question: {
+          zh: "長時間使用電腦，建議每隔多久應該起身活動或讓眼睛休息 5～10 分鐘？",
+          en: "When using a computer for extended periods, how often should you stand up, stretch, or rest your eyes for 5–10 minutes?"
+        },
+        options: [
+          { key: "A", zh: "每 50 分鐘至 1 小時", en: "Every 50 minutes to 1 hour" },
+          { key: "B", zh: "每 3 小時", en: "Every 3 hours" },
+          { key: "C", zh: "只有午休時間需要休息", en: "Only during the lunch break" }
+        ],
+        answer: "A",
+        tip: {
+          zh: "每工作 50 分鐘休息 5～10 分鐘（或遵循 20-20-20 護眼法則），能有效預防視覺疲勞與下肢血液循環不良。",
+          en: "Taking a 5–10 minute break every 50 minutes prevents eye fatigue and improves lower-limb circulation."
+        }
+      },
+      {
+        id: 5,
+        category: { zh: "人因工程與作業環境", en: "Ergonomics & Work Environment" },
+        question: {
+          zh: "使用滑鼠時，下列哪種做法最容易導致「腕隧道症候群（滑鼠手）」？",
+          en: "Which mouse-handling habit is most likely to cause Carpal Tunnel Syndrome?"
+        },
+        options: [
+          { key: "A", zh: "手腕保持平直，利用手臂帶動滑鼠", en: "Keeping the wrist straight and moving the mouse with your forearm" },
+          { key: "B", zh: "手腕長期懸空或緊壓在硬質桌緣上過度向上彎曲", en: "Pressing the wrist tightly against a hard desk edge or bending it upward for long periods" },
+          { key: "C", zh: "搭配符合人體工學的滑鼠墊", en: "Using an ergonomic mouse pad" }
+        ],
+        answer: "B",
+        tip: {
+          zh: "手腕長期壓迫桌緣或過度背屈，會使腕隧道內正中神經受壓迫，引發麻木與疼痛。",
+          en: "Sustained pressure on a hard desk edge or hyperextension compresses the median nerve in the carpal tunnel."
+        }
+      },
+      {
+        id: 6,
+        category: { zh: "人因工程與作業環境", en: "Ergonomics & Work Environment" },
+        question: {
+          zh: "一般辦公室桌面進行文書或電腦作業時，法規建議的最低照明度（照度）應至少達到多少？",
+          en: "According to safety regulations, what is the minimum recommended illuminance (lux) on an office desk for general paperwork or computer tasks?"
+        },
+        options: [
+          { key: "A", zh: "100 米燭光（Lux）", en: "100 Lux" },
+          { key: "B", zh: "300 米燭光（Lux）", en: "300 Lux" },
+          { key: "C", zh: "1,000 米燭光（Lux）", en: "1,000 Lux" }
+        ],
+        answer: "B",
+        tip: {
+          zh: "依《職業安全衛生設施規則》，一般辦公場所作業面照度應達 300 米燭光（Lux）以上，精細作業則需更高。",
+          en: "Under Occupational Safety and Health Facilities Regulations, general office desk illuminance must be at least 300 Lux."
+        }
+      },
+      {
+        id: 7,
+        category: { zh: "人因工程與作業環境", en: "Ergonomics & Work Environment" },
+        question: {
+          zh: "搬運影印紙箱等重物時，正確的姿勢為何？",
+          en: "What is the proper posture when lifting heavy items such as boxes of copy paper?"
+        },
+        options: [
+          { key: "A", zh: "雙腿伸直直接彎腰搬起，速度最快", en: "Keep your legs straight and bend at the waist to lift quickly" },
+          { key: "B", zh: "屈膝蹲下，保持背部挺直，讓物品靠近身體後利用腿部力量站起", en: "Bend your knees, keep your back straight, hold the load close to your body, and lift with your legs" },
+          { key: "C", zh: "單手提拉並同時扭轉腰部轉向", en: "Lift with one hand while twisting your waist" }
+        ],
+        answer: "B",
+        tip: {
+          zh: "「屈膝不彎腰、重物貼身體」並善用推車，可避免腰椎間盤突出與急性下背拉傷。",
+          en: "Bend your knees rather than your back, keep the load close, and use a cart whenever possible to prevent lower-back injuries."
+        }
+      },
+      {
+        id: 8,
+        category: { zh: "人因工程與作業環境", en: "Ergonomics & Work Environment" },
+        question: {
+          zh: "拿取高處文件櫃的物品時，應該採取哪種做法？",
+          en: "What should you do when reaching for items stored on a high filing cabinet or shelf?"
+        },
+        options: [
+          { key: "A", zh: "踩在有輪子的辦公椅上拿取", en: "Stand on a wheeled swivel office chair" },
+          { key: "B", zh: "踩在紙箱或垃圾桶上墊高", en: "Stand on a cardboard box or trash bin" },
+          { key: "C", zh: "使用穩固的踏凳或安全梯", en: "Use a sturdy step stool or safety ladder" }
+        ],
+        answer: "C",
+        tip: {
+          zh: "踩在旋轉辦公椅或紙箱上拿高處物品，是辦公室最常見的墜落受傷原因之一，務必使用穩固踏凳。",
+          en: "Standing on rolling chairs or boxes is a leading cause of office falls. Always use a proper step stool or ladder."
+        }
+      },
+      {
+        id: 9,
+        category: { zh: "人因工程與作業環境", en: "Ergonomics & Work Environment" },
+        question: {
+          zh: "辦公室走道與通道的維護，下列何者正確？",
+          en: "Which practice is correct for maintaining office aisles and walkways?"
+        },
+        options: [
+          { key: "A", zh: "暫時將成箱的影印紙堆放在走道旁，下週再整理", en: "Temporarily stack boxes of copy paper along the aisle until next week" },
+          { key: "B", zh: "保持走道暢通無阻，且網路線、電源線應妥善收納或加裝壓條固定", en: "Keep aisles clear at all times, and neatly bundle or cover network/power cables with cord protectors" },
+          { key: "C", zh: "為了美觀，將延長線直接埋在地毯正下方行走處", en: "Run extension cords directly underneath walkway carpets for aesthetics" }
+        ],
+        answer: "B",
+        tip: {
+          zh: "走道雜物與散落電線易造成同仁絆倒，且地毯下踩踏電線可能使絕緣層破損引發短路。",
+          en: "Clutter and loose wires cause trip hazards, while cords walked on under carpets can suffer insulation damage and short-circuit."
+        }
+      },
+      {
+        id: 10,
+        category: { zh: "人因工程與作業環境", en: "Ergonomics & Work Environment" },
+        question: {
+          zh: "關上辦公室的抽屜或檔案櫃時，正確的習慣為何？",
+          en: "What is the safest habit when closing office desk drawers or filing cabinets?"
+        },
+        options: [
+          { key: "A", zh: "用膝蓋或臀部直接頂上", en: "Push them shut with your knee or hip" },
+          { key: "B", zh: "握住把手推回，避免手扶抽屜邊緣以防夾傷", en: "Hold the handle to push it shut and keep fingers away from the edges to prevent pinching" },
+          { key: "C", zh: "隨手一推讓它自己滑進去，沒關緊也沒關係", en: "Give it a quick shove and leave it partially open" }
+        ],
+        answer: "B",
+        tip: {
+          zh: "握住把手推回並確認完全關閉，可防止手指夾傷，也能避免未關緊的抽屜絆倒經過的同事。",
+          en: "Using the handle prevents finger pinch injuries, and fully closing drawers stops colleagues from tripping over them."
+        }
+      },
+      {
+        id: 11,
+        category: { zh: "用電安全與事務機操作", en: "Electrical & Office Equipment Safety" },
+        question: {
+          zh: "關於辦公室延長線的使用規範，下列何者正確？",
+          en: "Which rule regarding the use of extension cords / power strips in the office is CORRECT?"
+        },
+        options: [
+          { key: "A", zh: "可以將延長線再串接另一條延長線以增加插座數量", en: "Daisy-chain one extension cord into another to get more outlets" },
+          { key: "B", zh: "應選用具有「過載自動斷電保護」及經濟部標準檢驗局「商品安全標章」的產品", en: "Use certified power strips equipped with overload auto-shutoff protection and official safety marks" },
+          { key: "C", zh: "沒用到的延長線電線可以緊緊捆綁起來收納，避免佔空間", en: "Tightly coil excess cord while in use to save desk space" }
+        ],
+        answer: "B",
+        tip: {
+          zh: "延長線嚴禁串接（章魚式接法），且電線不可緊捆使用，以免散熱不良導致高溫起火。",
+          en: "Never daisy-chain power strips or tightly bundle cords while in use, as poor heat dissipation can trigger a fire."
+        }
+      },
+      {
+        id: 12,
+        category: { zh: "用電安全與事務機操作", en: "Electrical & Office Equipment Safety" },
+        question: {
+          zh: "下列哪種電器「不適合」插在一般的辦公室多孔延長線上同時使用？",
+          en: "Which type of appliances should NOT be plugged into a standard multi-outlet office power strip?"
+        },
+        options: [
+          { key: "A", zh: "檯燈與手機充電器", en: "Desk lamps and phone chargers" },
+          { key: "B", zh: "電腦主機與螢幕", en: "Desktop computers and monitors" },
+          { key: "C", zh: "電暖器、微波爐、快煮壺等高功率電器", en: "High-wattage heating appliances such as space heaters, microwaves, and electric kettles" }
+        ],
+        answer: "C",
+        tip: {
+          zh: "產生熱能的電器通常耗電功率高達 1,000W 以上，應使用獨立壁插，避免超過延長線負載容量（通常上限 1,650W）。",
+          en: "Heating appliances often draw over 1,000W and should be plugged directly into a dedicated wall outlet to avoid overloading."
+        }
+      },
+      {
+        id: 13,
+        category: { zh: "用電安全與事務機操作", en: "Electrical & Office Equipment Safety" },
+        question: {
+          zh: "發現電器插頭或插座出現焦黑、發燙或有塑膠燒焦味時，第一時間應如何處置？",
+          en: "If you notice scorch marks, overheating, or a burning plastic smell from a plug or outlet, what should you do first?"
+        },
+        options: [
+          { key: "A", zh: "繼續使用直到下班再報修", en: "Keep using it until the end of the workday before reporting" },
+          { key: "B", zh: "立即關閉電源開關或拔除插頭（避免徒手直接拉扯電線），並通報管理單位檢修", en: "Immediately turn off the power or unplug it (by holding the plug, not yanking the cord) and report it for repair" },
+          { key: "C", zh: "拿濕抹布擦拭降溫", en: "Wipe it with a wet cloth to cool it down" }
+        ],
+        answer: "B",
+        tip: {
+          zh: "異常發熱與焦味是電氣火災的前兆，應立即斷電停用並請專業人員檢修，切勿用水或濕布接觸。",
+          en: "Overheating and burning odors are warning signs of an electrical fire. Cut power immediately and never touch with wet hands or cloths."
+        }
+      },
+      {
+        id: 14,
+        category: { zh: "用電安全與事務機操作", en: "Electrical & Office Equipment Safety" },
+        question: {
+          zh: "使用碎紙機時，下列哪項行為最危險、絕對禁止？",
+          en: "When operating a paper shredder, which action is extremely dangerous and strictly prohibited?"
+        },
+        options: [
+          { key: "A", zh: "一次放入超過機器規定張數的紙張", en: "Feeding more sheets at once than the rated capacity" },
+          { key: "B", zh: "當紙張卡住時，直接將手指伸入入紙口試圖拉出碎紙", en: "Reaching your fingers directly into the paper feed slot to pull out jammed paper" },
+          { key: "C", zh: "碎紙桶滿了先拔掉電源再清理", en: "Unplugging the shredder before emptying a full bin" }
+        ],
+        answer: "B",
+        tip: {
+          zh: "碎紙機具備自動感應刀頭，卡紙時務必先關閉電源並拔除插頭再行排除，也需注意領帶、識別證掛繩勿靠近入紙口。",
+          en: "Auto-feed blades can activate unexpectedly. Always switch off and unplug the shredder before clearing jams, and keep lanyards/ties clear."
+        }
+      },
+      {
+        id: 15,
+        category: { zh: "用電安全與事務機操作", en: "Electrical & Office Equipment Safety" },
+        question: {
+          zh: "使用大型事務機（影印機）進行大量列印或影印時，應注意什麼？",
+          en: "What precaution should be taken when using a large multifunction printer/copier for high-volume jobs?"
+        },
+        options: [
+          { key: "A", zh: "影印時掀開上蓋直視強光，確認紙張有無歪斜", en: "Lift the cover while copying and look directly at the bright light to check paper alignment" },
+          { key: "B", zh: "確保事務機周圍通風良好，避免碳粉微粒或臭氧積聚", en: "Ensure good ventilation around the machine to prevent buildup of toner particles or ozone" },
+          { key: "C", zh: "事務機卡紙時，不需關閉電源直接用手硬拉滾筒內的紙張", en: "Yank jammed paper out of the rollers without turning off power" }
+        ],
+        answer: "B",
+        tip: {
+          zh: "大型事務機運作時會產生微量臭氧、揮發性有機物與熱氣，放置於通風處並蓋好上蓋影印最安全。",
+          en: "Large copiers emit trace ozone, VOCs, and heat. Keep them in well-ventilated areas and close the lid when copying."
+        }
+      },
+      {
+        id: 16,
+        category: { zh: "用電安全與事務機操作", en: "Electrical & Office Equipment Safety" },
+        question: {
+          zh: "關於辦公室的飲水機或茶水間安全，下列何者正確？",
+          en: "Which safety practice regarding the office water dispenser or pantry is CORRECT?"
+        },
+        options: [
+          { key: "A", zh: "地面有水漬時，先放置「小心地滑」警示牌並盡快擦乾", en: "Place a 'Caution: Wet Floor' sign immediately when water spills and wipe it dry promptly" },
+          { key: "B", zh: "剛煮沸的熱水可以直接用無蓋的薄塑膠杯裝滿走回座位", en: "Carry boiling water back to your desk in a brim-full, lidless thin plastic cup" },
+          { key: "C", zh: "手濕濕的可以直接插拔飲水機或咖啡機的插頭", en: "Plug or unplug the water dispenser or coffee maker with wet hands" }
+        ],
+        answer: "A",
+        tip: {
+          zh: "茶水間濕滑是跌倒熱點；此外，盛裝熱水應使用有蓋保溫杯，且手部潮濕嚴禁觸碰插頭以防感電。",
+          en: "Wet pantry floors are a major slip hazard. Also use insulated mugs with lids for hot water and keep hands dry around plugs."
+        }
+      },
+      {
+        id: 17,
+        category: { zh: "用電安全與事務機操作", en: "Electrical & Office Equipment Safety" },
+        question: {
+          zh: "使用美工刀裁切紙張或拆包裹時，正確的操作方式為何？",
+          en: "What is the proper way to use a utility knife when cutting paper or opening packages?"
+        },
+        options: [
+          { key: "A", zh: "刀片伸出越長越好切", en: "Extend the blade as far out as possible for easier cutting" },
+          { key: "B", zh: "刀鋒朝向自己身體方向用力割開", en: "Pull the blade toward your own body with force" },
+          { key: "C", zh: "刀片僅需推出適當長度，且切割方向應「由內向外」遠離身體與另一隻手", en: "Extend only a short length of blade and cut away from your body and other hand" }
+        ],
+        answer: "C",
+        tip: {
+          zh: "刀片推出 1～2 格即可，過長易折斷飛濺；切割時另一隻手應放在刀刃後方或側邊，避免滑刀割傷。",
+          en: "Extend only 1–2 blade segments so it doesn't snap, and always cut away from yourself and your supporting hand."
+        }
+      },
+      {
+        id: 18,
+        category: { zh: "消防安全與緊急避難", en: "Fire Safety & Emergency Evacuation" },
+        question: {
+          zh: "滅火器的操作口訣「拉、瞄、壓、掃」中，第一個動作「拉」是指什麼？",
+          en: "In the fire extinguisher PASS method (Pull, Aim, Squeeze, Sweep), what does the first step 'Pull' mean?"
+        },
+        options: [
+          { key: "A", zh: "拉開安全插銷", en: "Pull the safety pin" },
+          { key: "B", zh: "拉起皮管對準天花板", en: "Pull the hose toward the ceiling" },
+          { key: "C", zh: "拉動滅火器把手", en: "Pull the carrying handle upward" }
+        ],
+        answer: "A",
+        tip: {
+          zh: "拉開安全插銷（拉）→ 握住皮管瞄準火源根部（瞄）→ 用力壓下手壓柄（壓）→ 左右掃射（掃）。",
+          en: "Pull the pin → Aim at the base of the fire → Squeeze the lever → Sweep from side to side."
+        }
+      },
+      {
+        id: 19,
+        category: { zh: "消防安全與緊急避難", en: "Fire Safety & Emergency Evacuation" },
+        question: {
+          zh: "使用滅火器滅火時，噴嘴應該瞄準火源的哪個部位？",
+          en: "When using a fire extinguisher, where should you aim the nozzle?"
+        },
+        options: [
+          { key: "A", zh: "火焰的最頂端", en: "The very top of the flames" },
+          { key: "B", zh: "火源的根部（燃燒物表面）", en: "The base of the fire (the burning fuel surface)" },
+          { key: "C", zh: "濃煙最厚的地方", en: "The thickest part of the smoke" }
+        ],
+        answer: "B",
+        tip: {
+          zh: "瞄準火源根部左右掃射，才能真正阻斷燃燒反應並覆蓋燃燒物表面。",
+          en: "Aiming at the base of the fire and sweeping side-to-side smothers the burning fuel and stops combustion."
+        }
+      },
+      {
+        id: 20,
+        category: { zh: "消防安全與緊急避難", en: "Fire Safety & Emergency Evacuation" },
+        question: {
+          zh: "辦公室發生火災，現場濃煙密布準備逃生時，下列哪種做法「錯誤」？",
+          en: "During an office fire with heavy smoke, which evacuation action is INCORRECT?"
+        },
+        options: [
+          { key: "A", zh: "採低姿勢沿牆壁向安全梯方向逃生", en: "Stay low along the wall and head toward the emergency stairwell" },
+          { key: "B", zh: "搭乘電梯快速下樓逃生", en: "Take the elevator to get downstairs quickly" },
+          { key: "C", zh: "隨手關上房門（不上鎖），阻隔火勢與濃煙蔓延", en: "Close doors behind you (without locking) to slow the spread of fire and smoke" }
+        ],
+        answer: "B",
+        tip: {
+          zh: "火災時絕對不可搭乘電梯！電力中斷可能受困，且電梯井會產生煙囪效應吸入大量濃煙。",
+          en: "Never use elevators during a fire! Power outages can trap you, and elevator shafts act like chimneys that fill with toxic smoke."
+        }
+      },
+      {
+        id: 21,
+        category: { zh: "消防安全與緊急避難", en: "Fire Safety & Emergency Evacuation" },
+        question: {
+          zh: "若逃生路線已被濃煙與大火阻斷，退回辦公室內等待救援時，應該怎麼做？",
+          en: "If your escape route is blocked by heavy smoke and fire and you retreat into an office room to await rescue, what should you do?"
+        },
+        options: [
+          { key: "A", zh: "躲進沒有窗戶的浴室或茶水間反鎖", en: "Hide inside a windowless bathroom or pantry and lock the door" },
+          { key: "B", zh: "關緊房門，用濕毛巾或膠帶塞住門縫防止濃煙竄入，並至對外窗邊呼救", en: "Close the door tightly, seal door gaps with wet towels or tape to block smoke, and signal for help at an exterior window" },
+          { key: "C", zh: "立刻從高樓層窗戶跳下", en: "Jump out of a high-floor window immediately" }
+        ],
+        answer: "B",
+        tip: {
+          zh: "小火快逃、濃煙關門！切勿躲進無對外窗的浴室（塑膠門不耐火且無救援窗口），應在有對外窗的房間關門塞縫待援。",
+          en: "Never hide in a windowless bathroom (plastic doors melt and there is no rescue access). Shelter in a room with an exterior window and seal door gaps."
+        }
+      },
+      {
+        id: 22,
+        category: { zh: "消防安全與緊急避難", en: "Fire Safety & Emergency Evacuation" },
+        question: {
+          zh: "關於辦公室「防火門」的管理規定，下列何者正確？",
+          en: "Which regulation regarding office fire doors is CORRECT?"
+        },
+        options: [
+          { key: "A", zh: "為了通風與進出方便，平時可以用木楔或滅火器擋住防火門讓它保持開啟", en: "Prop fire doors open with wooden wedges or fire extinguishers for ventilation and convenience" },
+          { key: "B", zh: "防火門應隨時保持關閉狀態（或具備自動關閉功能），且前後方嚴禁堆放雜物", en: "Keep fire doors closed (or self-closing) at all times, and never store items in front of or behind them" },
+          { key: "C", zh: "防火門平時應該用大鎖鎖死，防止外人進入", en: "Padlock fire doors shut to prevent unauthorized entry" }
+        ],
+        answer: "B",
+        tip: {
+          zh: "防火門是阻隔火煙進入安全梯的生命防線，平時不可用門擋固定開啟，也不可上鎖阻礙逃生。",
+          en: "Fire doors keep smoke and flames out of stairwells. Never wedge them open or lock them."
+        }
+      },
+      {
+        id: 23,
+        category: { zh: "消防安全與緊急避難", en: "Fire Safety & Emergency Evacuation" },
+        question: {
+          zh: "消防栓箱與滅火器周圍的安全規範為何？",
+          en: "What is the safety rule regarding the area around fire hydrant cabinets and fire extinguishers?"
+        },
+        options: [
+          { key: "A", zh: "前方應保持淨空，不可放置盆栽、紙箱或辦公家具遮擋", en: "Keep the area completely unobstructed—never block them with plants, boxes, or furniture" },
+          { key: "B", zh: "滅火器可以拿來當作擋門器使用", en: "Fire extinguishers may be used as doorstops" },
+          { key: "C", zh: "只要自己找得到，放在桌子底下最整齊", en: "Store extinguishers under a desk to keep the office looking tidy" }
+        ],
+        answer: "A",
+        tip: {
+          zh: "消防設備周圍必須保持淨空與標示明顯，確保緊急時刻能以最快速度取用。",
+          en: "Firefighting equipment must remain clearly visible and unobstructed for immediate access in an emergency."
+        }
+      },
+      {
+        id: 24,
+        category: { zh: "消防安全與緊急避難", en: "Fire Safety & Emergency Evacuation" },
+        question: {
+          zh: "聽到火警警鈴大作時，下列反應何者正確？",
+          en: "When the fire alarm sounds loudly, what is the proper response?"
+        },
+        options: [
+          { key: "A", zh: "先把電腦資料存檔、收拾好個人包包再慢慢走", en: "Save your computer files and pack up personal bags before slowly walking out" },
+          { key: "B", zh: "認為一定是誤報，繼續留在座位上工作", en: "Assume it is a false alarm and stay at your desk working" },
+          { key: "C", zh: "立即停止手邊工作，依循避難逃生指示牌往安全梯方向疏散", en: "Stop working immediately and follow exit signs toward the emergency stairwell" }
+        ],
+        answer: "C",
+        tip: {
+          zh: "火場濃煙蔓延速度極快，聽到警鈴應立刻放下財物進行初期應變與疏散，切勿貪戀財物延誤逃生。",
+          en: "Smoke spreads rapidly. Leave personal belongings behind and evacuate via the emergency stairs immediately."
+        }
+      },
+      {
+        id: 25,
+        category: { zh: "急救常識與健康管理", en: "First Aid & Workplace Health" },
+        question: {
+          zh: "在辦公室茶水間不慎被熱水燙傷手臂時，正確的急救五步驟順序為何？",
+          en: "If you accidentally scald your arm with hot water in the pantry, what is the correct 5-step first aid sequence?"
+        },
+        options: [
+          { key: "A", zh: "沖、脫、泡、蓋、送", en: "Cool with running water → Remove clothing gently → Soak in cool water → Cover cleanly → Seek medical care" },
+          { key: "B", zh: "擦、抹、包、冰、送", en: "Wipe dry → Apply ointment → Wrap tightly → Apply ice directly → Seek medical care" },
+          { key: "C", zh: "脫、沖、塗、蓋、送", en: "Pull off clothing → Rinse briefly → Apply toothpaste → Cover → Seek medical care" }
+        ],
+        answer: "A",
+        tip: {
+          zh: "流動冷水沖洗 15～30 分鐘降溫（沖）→ 水中小心移除衣物（脫）→ 泡冷水（泡）→ 覆蓋乾淨紗布（蓋）→ 送醫（送）。",
+          en: "Rinse under cool running water for 15–30 mins, gently remove clothing in water, soak, cover with sterile gauze, and get medical help."
+        }
+      },
+      {
+        id: 26,
+        category: { zh: "急救常識與健康管理", en: "First Aid & Workplace Health" },
+        question: {
+          zh: "發現同事突然倒地、無意識且沒有正常呼吸時，除了立刻撥打 119 並尋求協助外，應優先取用哪項急救設備？",
+          en: "If a colleague collapses, is unresponsive, and is not breathing normally, which emergency device should be retrieved immediately after calling 119?"
+        },
+        options: [
+          { key: "A", zh: "血壓計", en: "Blood pressure monitor" },
+          { key: "B", zh: "AED（自動體外心臟電擊去顫器）", en: "AED (Automated External Defibrillator)" },
+          { key: "C", zh: "氧氣瓶", en: "Oxygen cylinder" }
+        ],
+        answer: "B",
+        tip: {
+          zh: "「叫叫壓電」：確認反應與呼吸 → 撥打 119 並取 AED → 立即施行 CPR 胸部按壓 → 開啟 AED 依語音指示操作。",
+          en: "Check responsiveness & breathing → Call 119 & get an AED → Start chest compressions (CPR) → Turn on the AED and follow voice prompts."
+        }
+      },
+      {
+        id: 27,
+        category: { zh: "急救常識與健康管理", en: "First Aid & Workplace Health" },
+        question: {
+          zh: "若在辦公室不慎被美工刀割傷流血，最直接有效的初步止血方式為何？",
+          en: "If you accidentally cut yourself with a utility knife in the office, what is the most direct and effective initial way to stop bleeding?"
+        },
+        options: [
+          { key: "A", zh: "用乾淨的紗布或布料直接加壓在傷口上止血", en: "Apply firm, direct pressure on the wound using clean gauze or cloth" },
+          { key: "B", zh: "立刻在傷口上塗抹牙膏或醬油", en: "Apply toothpaste or soy sauce onto the wound immediately" },
+          { key: "C", zh: "用力甩動受傷的手臂", en: "Shake the injured arm vigorously" }
+        ],
+        answer: "A",
+        tip: {
+          zh: "「直接加壓止血法」是最安全有效的方式；切勿塗抹偏方粉末或牙膏，以免造成傷口嚴重感染。",
+          en: "Direct pressure with clean gauze is safest and most effective. Never apply folk remedies or toothpaste, which cause infection."
+        }
+      },
+      {
+        id: 28,
+        category: { zh: "急救常識與健康管理", en: "First Aid & Workplace Health" },
+        question: {
+          zh: "職場常見的「過勞」與心血管疾病預防，公司依職安法規定期辦理的健檢，員工應如何配合？",
+          en: "To prevent overwork and cardiovascular risks, how should employees participate in periodic health checkups arranged by the company?"
+        },
+        options: [
+          { key: "A", zh: "只有身體不舒服的人才需要去檢查", en: "Only employees who feel sick need to take the checkup" },
+          { key: "B", zh: "依規定定期接受健康檢查，若收到異常紅字通知應配合醫師與職護進行健康指導", en: "Attend scheduled health checkups and follow up with occupational physicians/nurses if abnormal results appear" },
+          { key: "C", zh: "健檢報告是個人隱私，完全不需要理會異常項目", en: "Ignore all abnormal results since health reports are private" }
+        ],
+        answer: "B",
+        tip: {
+          zh: "依《職業安全衛生法》，在職勞工有接受定期健康檢查之義務，早期發現三高與異常負荷風險能有效預防過勞。",
+          en: "Under the Occupational Safety and Health Act, employees are required to undergo periodic health exams to detect and manage health risks early."
+        }
+      },
+      {
+        id: 29,
+        category: { zh: "急救常識與健康管理", en: "First Aid & Workplace Health" },
+        question: {
+          zh: "在辦公室內執行職務或上下班必經途中發生意外事故受傷時，第一時間應如何處理？",
+          en: "If you are injured in an accident while working in the office or commuting directly to/from work, what should you do promptly?"
+        },
+        options: [
+          { key: "A", zh: "摸摸鼻子自己回家休養，不要讓主管知道", en: "Go home quietly to rest without informing your supervisor" },
+          { key: "B", zh: "就醫保留診斷證明與收據，並盡快向主管及職安衛/人資單位通報", en: "Seek medical care, keep medical certificates and receipts, and report to your supervisor and OSH/HR promptly" },
+          { key: "C", zh: "等半年後想起來再說", en: "Wait six months until you happen to remember" }
+        ],
+        answer: "B",
+        tip: {
+          zh: "即時通報不僅能啟動事故調查以防止類似意外再發生，也能保障同仁的勞保職災醫療與傷病給付權益。",
+          en: "Prompt reporting initiates corrective safety investigations and protects your occupational injury insurance benefits."
+        }
+      },
+      {
+        id: 30,
+        category: { zh: "急救常識與健康管理", en: "First Aid & Workplace Health" },
+        question: {
+          zh: "面對職場上的言語霸凌、不法侵害或過度精神壓力時，同仁可以採取哪種正確管道尋求協助？",
+          en: "When facing verbal bullying, unlawful workplace harassment, or excessive mental stress, what proper channel should employees use?"
+        },
+        options: [
+          { key: "A", zh: "隱忍不發，直到身心崩潰", en: "Endure it silently until physical or mental burnout" },
+          { key: "B", zh: "透過公司建立的「職場不法侵害申訴管道」或員工協助方案（EAP）尋求支持", en: "Use the company's Workplace Unlawful Infringement Complaint Channel or Employee Assistance Program (EAP)" },
+          { key: "C", zh: "在網路上公開辱罵對方", en: "Publicly insult the other person online" }
+        ],
+        answer: "B",
+        tip: {
+          zh: "《職業安全衛生法》明定雇主應預防執行職務遭受身體或精神不法侵害，善用內部申訴與 EAP 諮商資源保護自己。",
+          en: "Employers are legally required to prevent physical and mental workplace harassment. Use official complaint channels and EAP counseling."
+        }
+      }
+    ];
 
-  function startGame() {
-    if (!isVerified || !currentUser.id) {
-      alert("請先完成工號驗證！");
-      return;
-    }
-    attemptCount = 1;
-    document.getElementById('player-info-bar').innerText = `參加者：${currentUser.name}（工號：${currentUser.id}）`;
-    initQuiz();
-  }
+    // ================= App State =================
+    const TOTAL_QUESTIONS_PER_ROUND = 5;
+    let currentLang = "zh";
+    let soundEnabled = true;
 
-  // ================= 3. 答題流程 =================
-  function initQuiz() {
-    currentQIndex = 0;
-    userAnswers = [];
-    document.getElementById('step-login').classList.add('hidden');
-    document.getElementById('step-retry').classList.add('hidden');
-    document.getElementById('step-quiz').classList.remove('hidden');
+    let currentUser = { id: "", name: "" };
+    let isVerified = false;
 
-    const badge = document.getElementById('attempt-badge');
-    badge.innerText = attemptCount === 1
-      ? "第 1 次挑戰（全對可抽 2 次）"
-      : "第 2 次挑戰（完成即可抽 1 次）";
-    renderQuestion();
-  }
-
-  function renderQuestion() {
-    const qObj = QUIZ_QUESTIONS[currentQIndex];
-    document.getElementById('q-progress').innerText = `第 ${currentQIndex + 1} / ${QUIZ_QUESTIONS.length} 題`;
-    document.getElementById('q-text').innerText = `${currentQIndex + 1}. ${qObj.q}`;
-
-    const optContainer = document.getElementById('q-options');
-    optContainer.innerHTML = "";
-    qObj.options.forEach((opt, idx) => {
-      const btn = document.createElement('button');
-      btn.className = 'option-btn';
-      btn.innerText = `${['A', 'B', 'C', 'D'][idx]}. ${opt}`;
-      btn.onclick = () => {
-        document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
-        btn.classList.add('selected');
-        userAnswers[currentQIndex] = idx;
-      };
-      optContainer.appendChild(btn);
-    });
-
-    document.getElementById('next-btn').innerText =
-      currentQIndex === QUIZ_QUESTIONS.length - 1 ? "提交答案 🎯" : "下一題 ➡️";
-  }
-
-  function nextQuestion() {
-    if (userAnswers[currentQIndex] === undefined) {
-      alert("請先選擇一個答案！");
-      return;
-    }
-    if (currentQIndex < QUIZ_QUESTIONS.length - 1) {
-      currentQIndex++;
-      renderQuestion();
-    } else {
-      evaluateQuiz();
-    }
-  }
-
-  function evaluateQuiz() {
+    let attemptCount = 1; // 1 or 2
+    let roundQuestions = [];
+    let currentQIndex = 0;
     let correctCount = 0;
-    QUIZ_QUESTIONS.forEach((q, idx) => {
-      if (userAnswers[idx] === q.answer) correctCount++;
+    let answeredState = null; // { selectedDisplayKey, isRight }
+
+    let remainingDraws = 0;
+    let wonList = [];
+    let isDrawing = false;
+
+    // Web Audio API Synthesizer for Christmas Chimes
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(type) {
+      if (!soundEnabled) return;
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      if (type === "correct") {
+        const freqs = [523.25, 659.25, 783.99, 1046.50];
+        freqs.forEach((f, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, now + i * 0.08);
+          gain.gain.setValueAtTime(0.14, now + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + 0.36);
+        });
+      } else if (type === "wrong") {
+        const freqs = [311.13, 233.08];
+        freqs.forEach((f, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now + i * 0.14);
+          gain.gain.setValueAtTime(0.16, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.36);
+        });
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // ================= Language Switching =================
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang === "zh" ? "zh-TW" : "en";
+      document.getElementById("btn-lang-zh").classList.toggle("active", lang === "zh");
+      document.getElementById("btn-lang-en").classList.toggle("active", lang === "en");
+
+      updateStaticUI();
+      if (!document.getElementById("view-quiz").classList.contains("hidden")) {
+        renderCurrentQuestion();
+      }
+      renderBankModal();
+    }
+
+    function updateStaticUI() {
+      const t = UI_TEXT[currentLang];
+      document.title = t.pageTitle;
+      document.getElementById("sound-toggle").textContent = soundEnabled ? t.soundOn : t.soundOff;
+      document.getElementById("open-bank-btn").textContent = t.openBankBtn;
+
+      // Login view
+      document.getElementById("login-title").textContent = t.loginTitle;
+      document.getElementById("login-rules").innerHTML = t.loginRules;
+      document.getElementById("label-empid").textContent = t.labelEmpId;
+      document.getElementById("empId").placeholder = t.empPlaceholder;
+      document.getElementById("verify-btn").textContent = t.verifyBtn;
+      const startBtn = document.getElementById("start-btn");
+      startBtn.textContent = isVerified ? t.startReady(currentUser.name) : t.startDisabled;
+
+      // Quiz header if visible
+      if (isVerified) {
+        document.getElementById("player-info-bar").textContent = t.playerBar(currentUser.name, currentUser.id);
+      }
+
+      // Retry view
+      document.getElementById("retry-title").textContent = t.retryTitle;
+      document.getElementById("retry-score-text").textContent = t.retryScore(correctCount, TOTAL_QUESTIONS_PER_ROUND);
+      document.getElementById("retry-desc").innerHTML = t.retryDesc;
+      document.getElementById("retry-btn").textContent = t.retryBtn;
+
+      // Lottery view
+      document.getElementById("draws-left-wrap").innerHTML = t.drawsLeft(remainingDraws);
+      document.getElementById("lottery-hint").textContent = isDrawing ? t.lotDrawingHint : t.lotHint;
+      document.querySelectorAll(".gift-label").forEach(el => el.textContent = t.giftLabel);
+      document.getElementById("finish-btn").textContent = t.finishBtn;
+
+      // Receipt view
+      document.getElementById("receipt-title").textContent = t.receiptTitle;
+      document.getElementById("receipt-desc").innerHTML = t.receiptDesc;
+
+      // Modal
+      document.getElementById("modal-title").textContent = t.modalTitle;
+      document.getElementById("modal-desc").textContent = t.modalDesc;
+      document.getElementById("th-no").textContent = t.thNo;
+      document.getElementById("th-ans").textContent = t.thAns;
+      document.getElementById("th-cat").textContent = t.thCat;
+      document.getElementById("th-content").textContent = t.thContent;
+    }
+
+    // ================= 1. Employee ID Verification =================
+    async function verifyEmpId() {
+      const t = UI_TEXT[currentLang];
+      const idInput = document.getElementById("empId").value.trim();
+      const statusBox = document.getElementById("verify-status");
+      const startBtn = document.getElementById("start-btn");
+      const verifyBtn = document.getElementById("verify-btn");
+
+      if (!idInput) return;
+
+      isVerified = false;
+      startBtn.disabled = true;
+      startBtn.textContent = t.startDisabled;
+      verifyBtn.disabled = true;
+      verifyBtn.textContent = t.verifyingBtn;
+
+      statusBox.className = "auto-name-box status-checking";
+      statusBox.innerHTML = t.checkingMsg;
+      statusBox.classList.remove("hidden");
+
+      try {
+        const response = await fetch(`${GAS_API_URL}?action=verify&empId=${encodeURIComponent(idInput)}`);
+        const res = await response.json();
+
+        if (res.status === "ok") {
+          currentUser = { id: res.empId, name: res.name };
+          isVerified = true;
+          statusBox.className = "auto-name-box status-ok";
+          statusBox.innerHTML = t.okMsg(res.name, res.empId);
+          startBtn.disabled = false;
+          startBtn.textContent = t.startReady(res.name);
+        } else if (res.status === "played") {
+          statusBox.className = "auto-name-box status-err";
+          statusBox.innerHTML = t.playedMsg(res.name, res.empId, res.prizes);
+        } else if (res.status === "not_found") {
+          statusBox.className = "auto-name-box status-err";
+          statusBox.innerHTML = t.notFoundMsg(idInput);
+        } else if (res.status === "no_prizes") {
+          statusBox.className = "auto-name-box status-err";
+          statusBox.innerHTML = t.noPrizesMsg;
+        } else {
+          statusBox.className = "auto-name-box status-err";
+          statusBox.innerHTML = `❌ ${res.message || "Error"}`;
+        }
+      } catch (err) {
+        statusBox.className = "auto-name-box status-err";
+        statusBox.innerHTML = t.connErrMsg;
+        console.error(err);
+      } finally {
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = t.verifyBtn;
+      }
+    }
+
+    document.getElementById("empId").addEventListener("input", () => {
+      const t = UI_TEXT[currentLang];
+      isVerified = false;
+      document.getElementById("start-btn").disabled = true;
+      document.getElementById("start-btn").textContent = t.startDisabled;
+      document.getElementById("verify-status").classList.add("hidden");
     });
 
-    document.getElementById('step-quiz').classList.add('hidden');
+    function startGame() {
+      if (!isVerified || !currentUser.id) return;
+      attemptCount = 1;
+      initQuizRound();
+    }
 
-    if (attemptCount === 1) {
-      if (correctCount === QUIZ_QUESTIONS.length) {
-        setupLottery(2, `🎉 太神啦！${currentUser.name} 5 題全對，獲得 2 次抽獎機會！`);
+    // ================= 2. 5-Question Quiz Logic =================
+    function initQuizRound() {
+      const t = UI_TEXT[currentLang];
+      const picked = shuffleArray(QUESTION_BANK).slice(0, TOTAL_QUESTIONS_PER_ROUND);
+      const letters = ["A", "B", "C"];
+
+      roundQuestions = picked.map(raw => {
+        const shuffledOpts = shuffleArray(raw.options).map((opt, idx) => ({
+          displayKey: letters[idx],
+          zh: opt.zh,
+          en: opt.en,
+          isCorrect: opt.key === raw.answer
+        }));
+        return { ...raw, shuffledOptions: shuffledOpts };
+      });
+
+      currentQIndex = 0;
+      correctCount = 0;
+      answeredState = null;
+
+      document.getElementById("view-login").classList.add("hidden");
+      document.getElementById("view-retry").classList.add("hidden");
+      document.getElementById("view-quiz").classList.remove("hidden");
+      document.getElementById("player-info-bar").textContent = t.playerBar(currentUser.name, currentUser.id);
+
+      renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+      const t = UI_TEXT[currentLang];
+      const qObj = roundQuestions[currentQIndex];
+      if (!qObj) return;
+
+      document.getElementById("attempt-badge").textContent = attemptCount === 1 ? t.attempt1 : t.attempt2;
+      document.getElementById("q-progress").textContent = t.qProgress(currentQIndex + 1, TOTAL_QUESTIONS_PER_ROUND);
+      document.getElementById("q-category").textContent = `🎄 ${qObj.category[currentLang]}`;
+      document.getElementById("q-text").textContent = qObj.question[currentLang];
+
+      const container = document.getElementById("options-container");
+      container.innerHTML = "";
+      const correctOpt = qObj.shuffledOptions.find(o => o.isCorrect);
+
+      qObj.shuffledOptions.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `<span class="opt-letter">${opt.displayKey}</span><span>${opt[currentLang]}</span>`;
+
+        if (answeredState) {
+          btn.disabled = true;
+          if (answeredState.isRight) {
+            btn.classList.add(opt.displayKey === answeredState.selectedDisplayKey ? "correct" : "dimmed");
+          } else {
+            if (opt.displayKey === answeredState.selectedDisplayKey) btn.classList.add("wrong");
+            else if (opt.displayKey === correctOpt.displayKey) btn.classList.add("correct");
+            else btn.classList.add("dimmed");
+          }
+        } else {
+          btn.onclick = () => handleAnswer(opt);
+        }
+        container.appendChild(btn);
+      });
+
+      const fbBox = document.getElementById("feedback-box");
+      const fbTitle = document.getElementById("feedback-title");
+      const fbDetail = document.getElementById("feedback-detail");
+      const nextBtn = document.getElementById("next-btn");
+
+      if (answeredState) {
+        fbBox.style.display = "block";
+        fbBox.className = `feedback-box ${answeredState.isRight ? "is-correct" : "is-wrong"}`;
+        fbTitle.innerHTML = answeredState.isRight
+          ? t.correctTitle(correctOpt.displayKey)
+          : t.wrongTitle(correctOpt.displayKey, correctOpt[currentLang]);
+        fbDetail.innerHTML = `<strong>${t.tipPrefix}</strong>${qObj.tip[currentLang]}`;
+        nextBtn.textContent = currentQIndex === TOTAL_QUESTIONS_PER_ROUND - 1 ? t.submitQBtn : t.nextQBtn;
+        nextBtn.style.display = "inline-block";
       } else {
-        document.getElementById('retry-score-text').innerText = `本次答對 ${correctCount} / ${QUIZ_QUESTIONS.length} 題`;
-        document.getElementById('step-retry').classList.remove('hidden');
+        fbBox.style.display = "none";
+        fbBox.className = "feedback-box";
+        nextBtn.style.display = "none";
       }
-    } else {
-      const msg = correctCount === QUIZ_QUESTIONS.length
-        ? `👏 挑戰成功！獲得 1 次聖誕抽獎機會！`
-        : `🎅 答對 ${correctCount} 題，聖誕老公公依然送你 1 次抽獎機會！`;
-      setupLottery(1, msg);
     }
-  }
 
-  function retryQuiz() {
-    attemptCount = 2;
-    initQuiz();
-  }
+    function handleAnswer(selectedOpt) {
+      if (answeredState) return;
+      const isRight = selectedOpt.isCorrect;
+      if (isRight) correctCount++;
+      answeredState = { selectedDisplayKey: selectedOpt.displayKey, isRight };
+      playTone(isRight ? "correct" : "wrong");
+      renderCurrentQuestion();
+    }
 
-  // ================= 4. 雲端同步抽獎（依試算表剩餘數量動態計算機率） =================
-  function setupLottery(draws, titleMsg) {
-    remainingDraws = draws;
-    wonList = [];
-    document.getElementById('lottery-title').innerText = titleMsg;
-    document.getElementById('draws-left').innerText = remainingDraws;
-    document.getElementById('won-prizes-area').innerHTML = "";
-    document.getElementById('gift-boxes').classList.remove('hidden');
-    document.getElementById('finish-btn').classList.add('hidden');
-    document.getElementById('step-lottery').classList.remove('hidden');
-  }
-
-  async function drawPrize() {
-    if (remainingDraws <= 0 || isDrawing) return;
-
-    isDrawing = true;
-    const boxes = document.querySelectorAll('.gift-box');
-    boxes.forEach(b => b.classList.add('disabled'));
-    document.getElementById('lottery-hint').innerText = "⏳ 正在拆開聖誕禮物並同步登記中，請稍候...";
-
-    try {
-      const response = await fetch(`${GAS_API_URL}?action=draw&empId=${encodeURIComponent(currentUser.id)}`);
-      const res = await response.json();
-
-      if (res.status === "ok") {
-        const wonPrize = res.prize;
-        wonList.push(wonPrize);
-        remainingDraws -= 1;
-
-        const card = document.createElement('div');
-        card.className = 'prize-card';
-        card.innerHTML = `<div style="font-size:13px; color:#7f8c8d;">第 ${wonList.length} 抽結果</div>
-                          <div style="font-size:20px; font-weight:bold; color:#c0392b; margin-top:5px;">${wonPrize}</div>`;
-        document.getElementById('won-prizes-area').appendChild(card);
-        document.getElementById('draws-left').innerText = remainingDraws;
-      } else if (res.status === "empty") {
-        alert("非常抱歉，獎池裡的獎品剛剛被抽完囉！");
-        remainingDraws = 0;
+    function nextQuestion() {
+      if (currentQIndex < TOTAL_QUESTIONS_PER_ROUND - 1) {
+        currentQIndex++;
+        answeredState = null;
+        renderCurrentQuestion();
       } else {
-        alert("抽獎發生異常：" + (res.message || "請聯繫管理員"));
+        evaluateRound();
       }
-    } catch (err) {
-      alert("連線至抽獎伺服器失敗，請檢查網路後再點一次禮物盒！");
-      console.error(err);
-    } finally {
-      isDrawing = false;
-      boxes.forEach(b => b.classList.remove('disabled'));
-      document.getElementById('lottery-hint').innerText = "請點擊下方任一個聖誕禮物盒拆開獎項：";
-      checkLotteryEnd();
     }
-  }
 
-  function checkLotteryEnd() {
-    if (remainingDraws <= 0) {
-      document.getElementById('gift-boxes').classList.add('hidden');
-      document.getElementById('lottery-hint').classList.add('hidden');
-      document.getElementById('finish-btn').classList.remove('hidden');
+    function evaluateRound() {
+      const t = UI_TEXT[currentLang];
+      document.getElementById("view-quiz").classList.add("hidden");
+
+      if (attemptCount === 1) {
+        if (correctCount === TOTAL_QUESTIONS_PER_ROUND) {
+          setupLottery(2, t.lotTitleWin2(currentUser.name));
+        } else {
+          document.getElementById("retry-title").textContent = t.retryTitle;
+          document.getElementById("retry-score-text").textContent = t.retryScore(correctCount, TOTAL_QUESTIONS_PER_ROUND);
+          document.getElementById("retry-desc").innerHTML = t.retryDesc;
+          document.getElementById("retry-btn").textContent = t.retryBtn;
+          document.getElementById("view-retry").classList.remove("hidden");
+        }
+      } else {
+        const msg = correctCount === TOTAL_QUESTIONS_PER_ROUND
+          ? t.lotTitleWin1
+          : t.lotTitleConsolation(correctCount);
+        setupLottery(1, msg);
+      }
     }
-  }
 
-  function finishGame() {
-    document.getElementById('step-lottery').classList.add('hidden');
-    document.getElementById('step-receipt').classList.remove('hidden');
+    function retryQuiz() {
+      attemptCount = 2;
+      initQuizRound();
+    }
 
-    const nowStr = new Date().toLocaleString('zh-TW');
-    document.getElementById('receipt-details').innerHTML = `
-      <p style="margin:5px 0;"><strong>員工工號：</strong>${currentUser.id}</p>
-      <p style="margin:5px 0;"><strong>員工姓名：</strong>${currentUser.name}</p>
-      <p style="margin:5px 0;"><strong>完成時間：</strong>${nowStr}</p>
-      <hr>
-      <p style="margin:5px 0;"><strong>🎁 獲得獎項：</strong></p>
-      <ul style="color:#c0392b; font-weight:bold; font-size:16px; padding-left:20px;">
-        ${wonList.length > 0 ? wonList.map(p => `<li>${p}</li>`).join('') : '<li>獎品已全數抽完</li>'}
-      </ul>
-    `;
+    // ================= 3. Lucky Draw =================
+    function setupLottery(draws, titleMsg) {
+      const t = UI_TEXT[currentLang];
+      remainingDraws = draws;
+      wonList = [];
+      document.getElementById("lottery-title").textContent = titleMsg;
+      document.getElementById("draws-left-wrap").innerHTML = t.drawsLeft(remainingDraws);
+      document.getElementById("lottery-hint").textContent = t.lotHint;
+      document.getElementById("lottery-hint").classList.remove("hidden");
+      document.getElementById("won-prizes-area").innerHTML = "";
+      document.getElementById("gift-boxes").classList.remove("hidden");
+      document.getElementById("finish-btn").classList.add("hidden");
+      document.getElementById("finish-btn").textContent = t.finishBtn;
+      document.getElementById("view-lottery").classList.remove("hidden");
+    }
 
-    const rawStr = `${currentUser.id}|${wonList.join(',')}|XMAS2026`;
-    const hash = btoa(encodeURIComponent(rawStr)).slice(0, 16).toUpperCase();
-    document.getElementById('verify-code').innerHTML = `<strong>防偽核銷碼：</strong>${currentUser.id}-${hash}`;
-  }
+    async function drawPrize() {
+      const t = UI_TEXT[currentLang];
+      if (remainingDraws <= 0 || isDrawing) return;
 
-  // ================= 5. 管理提示視窗 =================
-  function openAdmin() {
-    document.querySelectorAll('.container > div:not(.admin-trigger)').forEach(el => el.classList.add('hidden'));
-    document.getElementById('step-admin').classList.remove('hidden');
-    const statusBox = document.getElementById('api-status-box');
-    statusBox.innerHTML = isApiConfigured()
-      ? `✅ <strong>API 連線設定狀態：</strong>已填入 Google Apps Script 網址`
-      : `⚠️ <strong>API 連線設定狀態：</strong>尚未填入 Google Apps Script 網址（請修改 HTML 內的 <code>GAS_API_URL</code>）`;
-  }
+      isDrawing = true;
+      const boxes = document.querySelectorAll(".gift-box");
+      boxes.forEach(b => b.classList.add("disabled"));
+      document.getElementById("lottery-hint").textContent = t.lotDrawingHint;
 
-  function closeAdmin() {
-    document.getElementById('step-admin').classList.add('hidden');
-    document.getElementById('step-login').classList.remove('hidden');
-  }
+      try {
+        const response = await fetch(`${GAS_API_URL}?action=draw&empId=${encodeURIComponent(currentUser.id)}`);
+        const res = await response.json();
 
-  // ================= 6. Canvas 柔和景深持續下雪動畫 =================
-  (function initSnow() {
-    const canvas = document.getElementById('snow-canvas');
-    const ctx = canvas.getContext('2d');
-    let width = canvas.width = window.innerWidth;
-    let height = canvas.height = window.innerHeight;
+        if (res.status === "ok") {
+          wonList.push(res.prize);
+          remainingDraws -= 1;
+          playTone("correct");
 
-    window.addEventListener('resize', () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    });
+          const card = document.createElement("div");
+          card.className = "prize-card";
+          card.innerHTML = `<div style="font-size:13px; color:#6b7280;">${t.drawCardTitle(wonList.length)}</div>
+                            <div style="font-size:21px; font-weight:800; color:var(--xmas-red); margin-top:4px;">${res.prize}</div>`;
+          document.getElementById("won-prizes-area").appendChild(card);
+          document.getElementById("draws-left-wrap").innerHTML = t.drawsLeft(remainingDraws);
+        } else if (res.status === "empty") {
+          alert(t.noPrizesMsg);
+          remainingDraws = 0;
+        } else {
+          alert(res.message || "Error");
+        }
+      } catch (err) {
+        alert(t.connErrMsg);
+        console.error(err);
+      } finally {
+        isDrawing = false;
+        boxes.forEach(b => b.classList.remove("disabled"));
+        document.getElementById("lottery-hint").textContent = t.lotHint;
+        if (remainingDraws <= 0) {
+          document.getElementById("gift-boxes").classList.add("hidden");
+          document.getElementById("lottery-hint").classList.add("hidden");
+          document.getElementById("finish-btn").classList.remove("hidden");
+        }
+      }
+    }
 
-    const flakeCount = 95;
-    const flakes = [];
-    for (let i = 0; i < flakeCount; i++) {
-      flakes.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        r: Math.random() * 3.5 + 1.2,      // 雪花半徑（製造遠近景深）
-        speedY: Math.random() * 1.1 + 0.4, // 柔和緩慢飄落速度
-        speedX: Math.random() * 0.6 - 0.3, // 微風左右飄移
-        opacity: Math.random() * 0.55 + 0.3,
-        swing: Math.random() * Math.PI * 2
+    function finishGame() {
+      const t = UI_TEXT[currentLang];
+      document.getElementById("view-lottery").classList.add("hidden");
+      document.getElementById("view-receipt").classList.remove("hidden");
+
+      const nowStr = new Date().toLocaleString("zh-TW");
+      document.getElementById("receipt-details").innerHTML = `
+        <p><strong>${t.receiptEmpId}</strong>${currentUser.id}</p>
+        <p><strong>${t.receiptName}</strong>${currentUser.name}</p>
+        <p><strong>${t.receiptTime}</strong>${nowStr}</p>
+        <hr style="margin: 10px 0; border: 0; border-top: 1px solid #e5e7eb;">
+        <p><strong>${t.receiptPrizes}</strong></p>
+        <ul style="color: var(--xmas-red); font-weight: 800; font-size: 16.5px; padding-left: 22px; margin-top: 6px;">
+          ${wonList.length > 0 ? wonList.map(p => `<li>${p}</li>`).join("") : `<li>${t.receiptNoPrize}</li>`}
+        </ul>
+      `;
+
+      const rawStr = `${currentUser.id}|${wonList.join(",")}|XMAS2026`;
+      const hash = btoa(encodeURIComponent(rawStr)).slice(0, 16).toUpperCase();
+      document.getElementById("verify-code").textContent = `${t.verifyCodeLabel}${currentUser.id}-${hash}`;
+    }
+
+    // ================= Full Answer Bank Modal =================
+    function renderBankModal() {
+      const tbody = document.getElementById("bank-tbody");
+      tbody.innerHTML = "";
+      QUESTION_BANK.forEach(item => {
+        const tr = document.createElement("tr");
+        const optsHtml = item.options.map(o => {
+          const isAns = o.key === item.answer;
+          return `<div style="${isAns ? "font-weight:700; color:#166534;" : "color:#374151;"}">(${o.key}) ${o[currentLang]}</div>`;
+        }).join("");
+
+        tr.innerHTML = `
+          <td style="text-align:center; font-weight:700;">${item.id}</td>
+          <td style="text-align:center;"><span class="ans-pill">(${item.answer})</span></td>
+          <td>${item.category[currentLang]}</td>
+          <td>
+            <div style="font-weight:700; margin-bottom:6px; color:#111827;">${item.question[currentLang]}</div>
+            ${optsHtml}
+          </td>
+        `;
+        tbody.appendChild(tr);
       });
     }
 
-    function drawSnow() {
-      ctx.clearRect(0, 0, width, height);
-      for (let i = 0; i < flakes.length; i++) {
-        const f = flakes[i];
+    const modal = document.getElementById("bank-modal");
+    document.getElementById("open-bank-btn").onclick = () => {
+      renderBankModal();
+      modal.style.display = "flex";
+    };
+    document.getElementById("close-bank-btn").onclick = () => modal.style.display = "none";
+    modal.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
+
+    document.getElementById("sound-toggle").onclick = function () {
+      soundEnabled = !soundEnabled;
+      const t = UI_TEXT[currentLang];
+      this.textContent = soundEnabled ? t.soundOn : t.soundOff;
+    };
+
+    // ================= Twinkling Lights & Snowfall =================
+    function createLights() {
+      const strand = document.getElementById("light-strand");
+      const count = Math.floor(window.innerWidth / 42);
+      for (let i = 0; i < count; i++) {
+        const bulb = document.createElement("div");
+        bulb.className = "bulb";
+        strand.appendChild(bulb);
+      }
+    }
+
+    function initSnow() {
+      const canvas = document.getElementById("snow-canvas");
+      const ctx = canvas.getContext("2d");
+      let width = canvas.width = window.innerWidth;
+      let height = canvas.height = window.innerHeight;
+
+      const flakes = Array.from({ length: 75 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 3.2 + 1.2,
+        d: Math.random() * 1 + 0.4,
+        drift: Math.random() * 0.6 - 0.3
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
         ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+        flakes.forEach(f => {
+          ctx.moveTo(f.x, f.y);
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        });
         ctx.fill();
 
-        f.swing += 0.015;
-        f.y += f.speedY;
-        f.x += f.speedX + Math.sin(f.swing) * 0.35;
-
-        if (f.y > height + 5) {
-          f.y = -5;
-          f.x = Math.random() * width;
-        }
-        if (f.x > width + 5) f.x = -5;
-        if (f.x < -5) f.x = width + 5;
+        flakes.forEach(f => {
+          f.y += f.d;
+          f.x += f.drift;
+          if (f.y > height) { f.y = -5; f.x = Math.random() * width; }
+          if (f.x > width) f.x = 0;
+          if (f.x < 0) f.x = width;
+        });
+        requestAnimationFrame(draw);
       }
-      requestAnimationFrame(drawSnow);
+
+      window.addEventListener("resize", () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+      draw();
     }
-    drawSnow();
-  })();
-</script>
+
+    createLights();
+    initSnow();
+    updateStaticUI();
+    renderBankModal();
+  </script>
 </body>
 </html>
