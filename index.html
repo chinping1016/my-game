@@ -670,14 +670,14 @@
 
           <div class="input-group">
             <label for="empId" id="label-empid">請輸入您的工號：</label>
-            <div class="input-row">
-              <input type="text" id="empId" class="text-input" placeholder="例如：00120 或 10275" autocomplete="off" onkeyup="if(event.key==='Enter') verifyEmpId()">
-              <button class="btn-action btn-green" style="width: auto; padding: 0 24px; white-space: nowrap;" id="verify-btn" onclick="verifyEmpId()">查詢驗證</button>
-            </div>
-            <div id="verify-status" class="auto-name-box hidden"></div>
+            <input type="text" id="empId" class="text-input" placeholder="例如：00120 或 10275" autocomplete="off" onkeyup="if(event.key==='Enter') startGame()">
+          </div>
+          <div class="input-group">
+            <label for="empName" id="label-empname">請輸入您的姓名：</label>
+            <input type="text" id="empName" class="text-input" placeholder="請輸入姓名" autocomplete="off" onkeyup="if(event.key==='Enter') startGame()">
           </div>
 
-          <button class="btn-action btn-red" id="start-btn" onclick="startGame()" disabled>請先驗證工號 🚀</button>
+          <button class="btn-action btn-red" id="start-btn" onclick="startGame()">開始挑戰 🚀</button>
         </section>
 
         <!-- 2. 答題畫面 -->
@@ -777,16 +777,18 @@
         openBankBtn: "📋 完整題庫答案卷 (30題)",
         loginTitle: "🎅 聖誕職安衛問答挑戰 ＆ 幸運抽獎",
         loginRules: `<strong>📜 遊戲與抽獎規則：</strong><br>
-          1. 僅限<strong>在職同仁</strong>參加，輸入工號驗證後自動帶出姓名，每人限參加一次。<br>
+          1. 輸入工號與姓名即可直接開始挑戰，每人限參加一次。<br>
           2. 系統自 30 題職安衛題庫中隨機抽出 <strong>5 題</strong>，<strong>全對可直接抽獎 2 次</strong>！<br>
           3. 若未全對可<strong>重新挑戰 1 次</strong>（第 2 次無論過關與否皆享 <strong>1 次</strong>抽獎機會）。`,
         labelEmpId: "請輸入您的工號：",
         empPlaceholder: "例如：00120 或 10275",
+        labelEmpName: "請輸入您的姓名：",
+        empNamePlaceholder: "請輸入姓名",
         verifyBtn: "查詢驗證",
         verifyingBtn: "查詢中...",
         checkingMsg: "⏳ 正在連線至在職名單核對工號...",
-        startDisabled: "請先驗證工號 🚀",
-        startReady: (name) => `以「${name}」身分開始挑戰 🚀`,
+        startDisabled: "開始挑戰 🚀",
+        startReady: (name) => `開始挑戰 🚀`,
         okMsg: (name, id) => `✅ 驗證通過！歡迎 <strong>${name}</strong>（工號：${id}）`,
         playedMsg: (name, id, prizes) => `⚠️ <strong>${name}</strong>（工號：${id}）已參加過本次活動！<br>中獎紀錄：${prizes}`,
         notFoundMsg: (id) => `❌ 查無工號「${id}」的在職紀錄，請確認是否輸入正確。`,
@@ -836,16 +838,18 @@
         openBankBtn: "📋 Full Answer Sheet (30 Qs)",
         loginTitle: "🎅 Christmas OSH Quiz Challenge & Lucky Draw",
         loginRules: `<strong>📜 Rules & Lucky Draw:</strong><br>
-          1. Open to <strong>active employees</strong> only. Enter your Employee ID to auto-fill your name (one entry per person).<br>
+          1. Enter your Employee ID and Name to start the challenge immediately (one entry per person).<br>
           2. Answer <strong>5 random questions</strong> from our 30-question OSH bank. <strong>Score 5/5 to earn 2 draws!</strong><br>
           3. Missed a question? You get <strong>1 retry</strong> (guaranteed <strong>1 draw</strong> after your second attempt).`,
         labelEmpId: "Enter your Employee ID:",
         empPlaceholder: "e.g., 00120 or 10275",
+        labelEmpName: "Enter your Name:",
+        empNamePlaceholder: "Enter your name",
         verifyBtn: "Verify ID",
         verifyingBtn: "Checking...",
         checkingMsg: "⏳ Verifying Employee ID with the roster...",
-        startDisabled: "Verify Employee ID First 🚀",
-        startReady: (name) => `Start Challenge as ${name} 🚀`,
+        startDisabled: "Start Challenge 🚀",
+        startReady: (name) => `Start Challenge 🚀`,
         okMsg: (name, id) => `✅ Verified! Welcome, <strong>${name}</strong> (ID: ${id})`,
         playedMsg: (name, id, prizes) => `⚠️ <strong>${name}</strong> (ID: ${id}) has already participated!<br>Prize(s): ${prizes}`,
         notFoundMsg: (id) => `❌ Employee ID "${id}" not found on the active roster. Please check and try again.`,
@@ -1524,9 +1528,10 @@
       document.getElementById("login-rules").innerHTML = t.loginRules;
       document.getElementById("label-empid").textContent = t.labelEmpId;
       document.getElementById("empId").placeholder = t.empPlaceholder;
-      document.getElementById("verify-btn").textContent = t.verifyBtn;
+      document.getElementById("label-empname").textContent = t.labelEmpName;
+      document.getElementById("empName").placeholder = t.empNamePlaceholder;
       const startBtn = document.getElementById("start-btn");
-      startBtn.textContent = isVerified ? t.startReady(currentUser.name) : t.startDisabled;
+      startBtn.textContent = t.startDisabled;
 
       // Quiz header if visible
       if (isVerified) {
@@ -1612,16 +1617,15 @@
       }
     }
 
-    document.getElementById("empId").addEventListener("input", () => {
-      const t = UI_TEXT[currentLang];
-      isVerified = false;
-      document.getElementById("start-btn").disabled = true;
-      document.getElementById("start-btn").textContent = t.startDisabled;
-      document.getElementById("verify-status").classList.add("hidden");
-    });
-
     function startGame() {
-      if (!isVerified || !currentUser.id) return;
+      const idInput = document.getElementById("empId").value.trim();
+      const nameInput = document.getElementById("empName").value.trim();
+      if (!idInput || !nameInput) {
+        alert(currentLang === "zh" ? "請輸入工號與姓名！" : "Please enter both Employee ID and Name!");
+        return;
+      }
+      currentUser = { id: idInput, name: nameInput };
+      isVerified = true;
       attemptCount = 1;
       initQuizRound();
     }
