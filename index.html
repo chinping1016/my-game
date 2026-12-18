@@ -685,7 +685,7 @@
           <div style="font-size: 13px; color: #6b7280; margin-bottom: 6px; text-align: right;" id="player-info-bar"></div>
           <div class="quiz-header">
             <span class="challenge-title-tag" id="attempt-badge"></span>
-            <span class="progress-pill" id="q-progress"></span>
+            <span class="progress-pill hidden" id="q-progress"></span>
           </div>
 
           <div class="category-tag" id="q-category">主題類別</div>
@@ -795,11 +795,11 @@
         noPrizesMsg: "🎅 非常抱歉，本次聖誕活動所有獎品皆已全數抽完囉！",
         connErrMsg: "❌ 連線失敗，請確認網路狀態或稍後再試。",
         playerBar: (name, id) => `參加者：${name}（工號：${id}）`,
-        attempt1: "🎅 第 1 次挑戰（目標：5 題全對拿 2 次抽獎）",
-        attempt2: "🎄 第 2 次挑戰（完成即可抽 1 次）",
+        attempt1: "🎅 聖誕職安衛問答挑戰｜每人一題隨機抽考",
+        attempt2: "🎅 聖誕職安衛問答挑戰｜每人一題隨機抽考",
         qProgress: (cur, total) => `第 ${cur} / ${total} 題`,
         nextQBtn: "下一題 ➡️",
-        submitQBtn: "查看挑戰結果 🎯",
+        submitQBtn: "換下一位挑戰（隨機抽一題）🔄",
         correctTitle: (key) => `🎉 答對了！正確答案就是 (${key})`,
         wrongTitle: (key, text) => `❌ 答錯囉！正確答案是 (${key}) ${text}`,
         tipPrefix: "💡 職安衛小叮嚀：",
@@ -856,11 +856,11 @@
         noPrizesMsg: "🎅 Sorry! All Christmas prizes have already been claimed!",
         connErrMsg: "❌ Connection failed. Please check your network and try again.",
         playerBar: (name, id) => `Player: ${name} (ID: ${id})`,
-        attempt1: "🎅 Attempt 1 (Goal: 5/5 for 2 Lucky Draws)",
-        attempt2: "🎄 Attempt 2 (Complete for 1 Lucky Draw)",
+        attempt1: "🎅 Christmas OSH Quiz Challenge | 1 Random Question per Challenger",
+        attempt2: "🎅 Christmas OSH Quiz Challenge | 1 Random Question per Challenger",
         qProgress: (cur, total) => `Question ${cur} / ${total}`,
         nextQBtn: "Next Question ➡️",
-        submitQBtn: "View Results 🎯",
+        submitQBtn: "Next Challenger (Random Question) 🔄",
         correctTitle: (key) => `🎉 Correct! The answer is (${key})`,
         wrongTitle: (key, text) => `❌ Incorrect! The correct answer is (${key}) ${text}`,
         tipPrefix: "💡 OSH Safety Tip: ",
@@ -1439,7 +1439,7 @@
     ];
 
     // ================= App State =================
-    const TOTAL_QUESTIONS_PER_ROUND = 5;
+    const TOTAL_QUESTIONS_PER_ROUND = 1;
     let currentLang = "zh";
     let soundEnabled = true;
 
@@ -1723,13 +1723,8 @@
     }
 
     function nextQuestion() {
-      if (currentQIndex < TOTAL_QUESTIONS_PER_ROUND - 1) {
-        currentQIndex++;
-        answeredState = null;
-        renderCurrentQuestion();
-      } else {
-        evaluateRound();
-      }
+      attemptCount = 1;
+      initQuizRound();
     }
 
     function evaluateRound() {
