@@ -1,31 +1,3 @@
-<!DOCTYPE html>
-<html lang="zh-TW">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🎄 聖誕職安衛問答挑戰 ＆ 幸運抽獎 | Christmas OSH Quiz Challenge</title>
-  <style>
-    :root {
-      --xmas-red: #c41e3a;
-      --xmas-dark-red: #8b0000;
-      --xmas-green: #165b33;
-      --xmas-dark-green: #0b3d20;
-      --xmas-gold: #f8b229;
-      --xmas-cream: #fffdf7;
-      --text-dark: #1f2937;
-      --text-muted: #4b5563;
-      --correct-bg: #dcfce7;
-      --correct-border: #16a34a;
-      --wrong-bg: #fee2e2;
-      --wrong-border: #dc2626;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
 
     body {
       min-height: 100vh;
@@ -664,7 +636,7 @@
         <div class="corner-holly">🎄✨</div>
 
         <!-- 1. 登入驗證畫面 -->
-        <section id="view-login">
+        <section id="view-login" class="hidden">
           <h1 class="hero-title" id="login-title">🎅 聖誕職安衛問答挑戰 ＆ 幸運抽獎</h1>
           <div class="rules-box" id="login-rules"></div>
 
@@ -1535,7 +1507,7 @@
 
       // Quiz header if visible
       if (isVerified) {
-        document.getElementById("player-info-bar").textContent = t.playerBar(currentUser.name, currentUser.id);
+        document.getElementById("player-info-bar").textContent = currentUser.id ? t.playerBar(currentUser.name, currentUser.id) : "";
       }
 
       // Retry view
@@ -1653,7 +1625,7 @@
       document.getElementById("view-login").classList.add("hidden");
       document.getElementById("view-retry").classList.add("hidden");
       document.getElementById("view-quiz").classList.remove("hidden");
-      document.getElementById("player-info-bar").textContent = t.playerBar(currentUser.name, currentUser.id);
+      document.getElementById("player-info-bar").textContent = currentUser.id ? t.playerBar(currentUser.name, currentUser.id) : "";
 
       renderCurrentQuestion();
     }
@@ -1827,8 +1799,8 @@
 
       const nowStr = new Date().toLocaleString("zh-TW");
       document.getElementById("receipt-details").innerHTML = `
-        <p><strong>${t.receiptEmpId}</strong>${currentUser.id}</p>
-        <p><strong>${t.receiptName}</strong>${currentUser.name}</p>
+        ${currentUser.id ? `<p><strong>${t.receiptEmpId}</strong>${currentUser.id}</p>` : ""}
+        ${currentUser.name ? `<p><strong>${t.receiptName}</strong>${currentUser.name}</p>` : ""}
         <p><strong>${t.receiptTime}</strong>${nowStr}</p>
         <hr style="margin: 10px 0; border: 0; border-top: 1px solid #e5e7eb;">
         <p><strong>${t.receiptPrizes}</strong></p>
@@ -1936,6 +1908,8 @@
     initSnow();
     updateStaticUI();
     renderBankModal();
+    attemptCount = 1;
+    initQuizRound();
   </script>
 </body>
 </html>
